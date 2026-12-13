@@ -103,3 +103,7 @@ Annual data only. Thresholds and weights are analyst conventions, not calibrated
 ## Licence
 
 MIT, see [LICENSE](LICENSE). Chart.js 4.6.3 is vendored under its MIT licence (`app/static/vendor/LICENSE-chartjs.md`).
+
+## Contact
+
+obywans@gmail.com
