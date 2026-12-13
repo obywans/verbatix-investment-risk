@@ -9,7 +9,7 @@ from app.db import get_db
 from app.models import User
 from app.security import decode_token
 
-bearer = HTTPBearer(auto_error=False)
+bearer = HTTPBearer(auto_error=False, description="JWT from POST /api/auth/login. Send it as: Authorization: Bearer <token>.")
 DB = Annotated[Session, Depends(get_db)]
 
 
