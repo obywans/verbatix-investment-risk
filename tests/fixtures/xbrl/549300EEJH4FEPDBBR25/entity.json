@@ -1,0 +1,1 @@
+{"data": {"type": "entity", "id": "1707", "attributes": {"identifier": "549300EEJH4FEPDBBR25", "name": "TELEFONICA SA"}, "relationships": {"filings": {"links": {"related": "/api/entities/549300EEJH4FEPDBBR25/filings"}}}, "links": {"self": "/api/entities/549300EEJH4FEPDBBR25"}}, "links": {"self": "/api/entities/549300EEJH4FEPDBBR25"}, "jsonapi": {"version": "1.0"}}

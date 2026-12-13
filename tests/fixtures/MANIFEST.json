@@ -1,0 +1,71 @@
+{
+ "recorded_at": "2026-12-13T21:40:02.108610+00:00",
+ "files": {
+  "xbrl/549300EEJH4FEPDBBR25/549300EEJH4FEPDBBR25-2025-12-31-1-es.json": {
+   "source_url": "https://filings.xbrl.org/549300EEJH4FEPDBBR25/2025-12-31/ESEF/ES/0/549300EEJH4FEPDBBR25-2025-12-31-1-es.json",
+   "original_bytes": 14468249,
+   "original_sha256": "281048fc0e33087b2176ae6e6c7af6f2a42c1d32d40203633bf64d9b8a5266b7",
+   "original_fact_count": 743,
+   "kept_fact_count": 62
+  },
+  "xbrl/549300EEJH4FEPDBBR25/549300EEJH4FEPDBBR25-20241231-en.json": {
+   "source_url": "https://filings.xbrl.org/549300EEJH4FEPDBBR25/2024-12-31/ESEF/ES/0/549300EEJH4FEPDBBR25-20241231-en.json",
+   "original_bytes": 22727872,
+   "original_sha256": "7e47c675f2cc134e7ca784fa8e11f548154a7036fcbf1f0e7302a6c51a021849",
+   "original_fact_count": 927,
+   "kept_fact_count": 81
+  },
+  "xbrl/549300EEJH4FEPDBBR25/549300EEJH4FEPDBBR25-20231231-en.json": {
+   "source_url": "https://filings.xbrl.org/549300EEJH4FEPDBBR25/2023-12-31/ESEF/ES/0/549300EEJH4FEPDBBR25-20231231-en.json",
+   "original_bytes": 21671647,
+   "original_sha256": "0c2ddc57e0e28068c6b0aa350c24fb62f7a115a8c1b1fd6a4b030a2d227e3f04",
+   "original_fact_count": 906,
+   "kept_fact_count": 80
+  },
+  "xbrl/549300HGV012CNC8JD22/abvolvo-2025-12-31-1-sv.json": {
+   "source_url": "https://filings.xbrl.org/549300HGV012CNC8JD22/2025-12-31/ESEF/SE/0/abvolvo-2025-12-31-1-sv.json",
+   "original_bytes": 10817511,
+   "original_sha256": "1187f2e785c7ebcc507b8a14956470dfee47b5022b0e725b3014e84cd8d2960f",
+   "original_fact_count": 1044,
+   "kept_fact_count": 54
+  },
+  "xbrl/549300HGV012CNC8JD22/abvolvo-2024-12-31-sv.json": {
+   "source_url": "https://filings.xbrl.org/549300HGV012CNC8JD22/2024-12-31/ESEF/SE/0/abvolvo-2024-12-31-sv.json",
+   "original_bytes": 16925566,
+   "original_sha256": "0c94baf177aa73d6a0c1c172c5c7036e4a12e66ac2fbe0329003ff215853a6e1",
+   "original_fact_count": 1078,
+   "kept_fact_count": 54
+  },
+  "xbrl/549300HGV012CNC8JD22/abvolvo-2023-12-31-en.json": {
+   "source_url": "https://filings.xbrl.org/549300HGV012CNC8JD22/2023-12-31/ESEF/SE/0/abvolvo-2023-12-31-en.json",
+   "original_bytes": 9110859,
+   "original_sha256": "a2f346b0a3e2e142207d6ec0abdf1337759821cdb1c2ab918c087ba6303c1939",
+   "original_fact_count": 1078,
+   "kept_fact_count": 54
+  },
+  "ecb/EXR/M.USD.EUR.SP00.A": {
+   "source_url": "https://data-api.ecb.europa.eu/service/data/EXR/M.USD.EUR.SP00.A?format=csvdata&startPeriod=2015-01",
+   "status": 200
+  },
+  "ecb/FM/B.U2.EUR.4F.KR.MRR_FR.LEV": {
+   "source_url": "https://data-api.ecb.europa.eu/service/data/FM/B.U2.EUR.4F.KR.MRR_FR.LEV?format=csvdata&startPeriod=2015-01",
+   "status": 200
+  },
+  "ecb/FM/M.U2.EUR.RT.MM.EURIBOR3MD_.HSTA": {
+   "source_url": "https://data-api.ecb.europa.eu/service/data/FM/M.U2.EUR.RT.MM.EURIBOR3MD_.HSTA?format=csvdata&startPeriod=2015-01",
+   "status": 200
+  },
+  "ecb/ICP/M.U2.N.000000.4.ANR": {
+   "source_url": "https://data-api.ecb.europa.eu/service/data/ICP/M.U2.N.000000.4.ANR?format=csvdata&startPeriod=2015-01",
+   "status": 200
+  },
+  "worldbank/ES/FP.CPI.TOTL.ZG": {
+   "source_url": "https://api.worldbank.org/v2/country/ES/indicator/FP.CPI.TOTL.ZG?format=json&per_page=100&page=1",
+   "status": 200
+  },
+  "worldbank/ES/NY.GDP.MKTP.KD.ZG": {
+   "source_url": "https://api.worldbank.org/v2/country/ES/indicator/NY.GDP.MKTP.KD.ZG?format=json&per_page=100&page=1",
+   "status": 200
+  }
+ }
+}

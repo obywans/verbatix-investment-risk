@@ -1,0 +1,1 @@
+{"data": {"type": "entity", "id": "1872", "attributes": {"identifier": "549300HGV012CNC8JD22", "name": "Aktiebolaget Volvo"}, "relationships": {"filings": {"links": {"related": "/api/entities/549300HGV012CNC8JD22/filings"}}}, "links": {"self": "/api/entities/549300HGV012CNC8JD22"}}, "links": {"self": "/api/entities/549300HGV012CNC8JD22"}, "jsonapi": {"version": "1.0"}}
