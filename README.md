@@ -98,7 +98,7 @@ The offline fixtures are real responses. The xBRL-JSON files are trimmed to the 
 
 ## Limits
 
-Annual data only. Thresholds and weights are analyst conventions, not calibrated on default data. Scenarios are first-order. The AI feature is not verified against a live provider. See [docs/METHODOLOGY.md](docs/METHODOLOGY.md) section 8. This tool supports analysis. It is not investment advice.
+Annual data only. Thresholds and weights are analyst conventions, not calibrated on default data. Scenarios are first-order. The AI feature is verified with a local Ollama model only; the Anthropic path is not verified against the live API, and small local models write text that can contradict the calculated figures. See [docs/METHODOLOGY.md](docs/METHODOLOGY.md) section 8. This tool supports analysis. It is not investment advice.
 
 ## Licence
 

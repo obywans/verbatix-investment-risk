@@ -17,6 +17,7 @@ def main() -> None:
         pg = b.new_page(viewport={"width": 1280, "height": 900})
         pg.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
         pg.on("pageerror", lambda e: errors.append(str(e)))
+        pg.on("response", lambda r: errors.append(f"HTTP {r.status} {r.request.method} {r.url}") if r.status >= 400 else None)
         pg.goto(URL)
         pg.fill("input[name=email]", os.environ["UI_EMAIL"])
         pg.fill("input[name=password]", os.environ["UI_PASSWORD"])

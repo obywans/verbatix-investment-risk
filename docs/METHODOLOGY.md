@@ -16,7 +16,7 @@ Dates: xBRL-JSON writes the end of a day as the next midnight. `2025-01-01T00:00
 
 Each figure of a filing comes from that filing, not from the comparatives of a later filing. If one filing has two facts for the same concept and period with different values, both are dropped and counted in `filings.conflicts`. No value is guessed.
 
-One filing is kept per period end (lowest validation error count, then lowest id). Filings of one issuer in several languages carry the same numbers.
+One filing is kept per period end (lowest validation error count, then lowest id). Filings of one issuer in several languages normally carry the same numbers. One pair was compared (Volvo FY2023, en and sv): identical at the period end, one prior-period cash comparative differed. This is one reason a figure is taken only from the filing of its own period.
 
 ### Licences and terms (checked on 2026-12-13)
 
@@ -90,7 +90,7 @@ Period figures cover the fiscal year. Balance figures are year-end. A ratio is "
 | cfo_to_debt | Operating cash flow to debt | operating cash flow / debt | % |
 | altman_z | Altman Z' (1983, private-firm version) | 0.717*X1 + 0.847*X2 + 3.107*X3 + 0.420*X4 + 0.998*X5; X1=(CA-CL)/TA, X2=RE/TA, X3=EBIT/TA, X4=Equity/Liabilities, X5=Revenue/TA | score |
 
-Altman Z' uses `0.717*X1 + 0.847*X2 + 3.107*X3 + 0.420*X4 + 0.998*X5` with X1 = (current assets - current liabilities) / total assets, X2 = retained earnings / total assets, X3 = EBIT / total assets, X4 = book equity / total liabilities, X5 = revenue / total assets. Zones: below 1.23 distress, 1.23 to 2.90 grey, above 2.90 safe. The coefficients and cut-offs were checked against secondary sources (https://en.wikipedia.org/wiki/Altman_Z-score and the CPA Journal article "Z scores - a guide to failure prediction"). The original publication (Altman, 1983) was not read. Z' is skipped for companies marked `financial`. It was calibrated on manufacturing firms. Treat it as a screening aid. For groups with a captive finance arm (for example Volvo) the consolidated liabilities include customer financing and lower Z'.
+Altman Z' uses `0.717*X1 + 0.847*X2 + 3.107*X3 + 0.420*X4 + 0.998*X5` with X1 = (current assets - current liabilities) / total assets, X2 = retained earnings / total assets, X3 = EBIT / total assets, X4 = book equity / total liabilities, X5 = revenue / total assets. Zones: below 1.23 distress, 1.23 to 2.90 grey, above 2.90 safe. The coefficients and cut-offs were checked in one secondary source whose page shows all of them: https://www.creditguru.com/index.php/bankruptcy-and-insolvency/altman-z-score-insolvency-predictor-for-private-firms (formula with 3.107, 0.998, 0.420, 0.717, 0.847; zones 1.23 and 2.9). The Wikipedia page was fetched and does not give the Z' values. The original publication (Altman, 1983) was not read. Z' is skipped for companies marked `financial`. It was calibrated on manufacturing firms. Treat it as a screening aid. For groups with a captive finance arm (for example Volvo) the consolidated liabilities include customer financing and lower Z'.
 
 ## 4. Risk score
 

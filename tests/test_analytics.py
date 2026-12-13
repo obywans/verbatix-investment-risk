@@ -31,13 +31,14 @@ def test_real_telefonica_fy2024_ratios_match_hand_calculation(client, tef, analy
 
 
 def test_real_volvo_has_no_debt_so_leverage_is_missing_and_confidence_drops(client, volvo, analyst):
-    a = client.get(f"/api/companies/{volvo}/analysis", headers=analyst).json()
+    fy24 = next(f for f in client.get(f"/api/companies/{volvo}/filings", headers=analyst).json() if f["period_end"] == "2024-12-31")
+    a = client.get(f"/api/companies/{volvo}/analysis?filing_id={fy24['id']}", headers=analyst).json()
     assert a["ratios"]["debt_to_equity"]["value"] is None
     miss = {m["key"] for m in a["score"]["missing"]}
     assert {"debt_to_equity", "net_debt_to_ebitda"} <= miss
     assert a["score"]["confidence"] == pytest.approx(0.75)
     assert a["score"]["score"] is not None
-    assert a["ratios"]["interest_coverage"]["value"] == pytest.approx(66611 / 1592 if a["period_end"] == "2024-12-31" else a["ratios"]["interest_coverage"]["value"])
+    assert a["period_end"] == "2024-12-31" and a["ratios"]["interest_coverage"]["value"] == pytest.approx(66611 / 1592)  # InterestExpense is tagged by Volvo
 
 
 def test_edge_cases_zero_and_negative_denominators():

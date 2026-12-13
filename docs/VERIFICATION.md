@@ -1,6 +1,6 @@
 # Verification log
 
-Everything below was produced by running the commands shown, on 2026-12-13, on macOS (arm64), Python 3.12, Docker engine 29.5.2 (colima) and PostgreSQL 16 containers. The API calls were made with `curl` against the Docker Compose stack on http://localhost:8010 with the bearer token of the role named in each section. Admin password and tokens are not shown. Output is unedited except where a line is marked as cut. Data comes from the real public sources: filings.xbrl.org, the ECB Data Portal and the World Bank API.
+Everything below was produced by running the commands shown, on 2026-12-13, on macOS (arm64), Python 3.12, Docker engine 29.5.2 (colima) and PostgreSQL 16 containers (Docker context: colima). The API calls were made with `curl` against the Docker Compose stack on http://localhost:8010 with the bearer token of the role named in each section. Admin password and tokens are not shown. Output is as printed, with these removals: shell timing lines, temporary file paths of my helper scripts, and passwords and tokens. Nothing else was changed. Data comes from the real public sources: filings.xbrl.org, the ECB Data Portal and the World Bank API.
 
 ## Summary
 
@@ -9,17 +9,18 @@ Everything below was produced by running the commands shown, on 2026-12-13, on m
 | Alembic migration (upgrade, downgrade base, upgrade, `alembic check`) | passed |
 | `docker compose down -v` then `up -d --build --wait` | db and api healthy |
 | Real ingestion of 2 companies (3 annual filings each) and 23 macro series through the compose stack | worked |
-| Ratios checked by hand against the filings' own iXBRL reports (Telefonica FY2024, Volvo FY2024 and FY2025) | 0 difference on every ratio compared (7 to 8 ratios per filing) |
+| Ratios checked by hand against the filings' own iXBRL reports (Telefonica FY2024, Volvo FY2024 and FY2025) | 0 difference on every ratio compared (7 numeric ratios per filing, 3 filings) |
 | Score, missing data and confidence, history per filing | worked, shown below |
 | Scenarios (revenue, rates, FX; "not computable" paths) | worked |
 | Permission and error behaviour (401, 403, 404, 409, 422) | observed, shown below |
 | Scheduled alert evaluation (every 60 s), alert lifecycle, webhook delivery with retry | worked |
 | Report HTML and Markdown with calculated and AI sections separated | worked |
-| pytest offline suite | 43 passed |
+| OpenAPI document and Swagger UI | served (24 paths, 32 operations, `/docs` HTTP 200) |
+| pytest offline suite (run exactly as in the README and CI) | 43 passed |
 | pytest live tests against the real sources | 3 passed |
 | ruff | passed |
 | UI with real data, screenshots with Playwright | taken, in docs/screenshots |
-| AI interpretation against a live provider | NOT verified: no API key, Ollama not running. Only the explicit "disabled" state and mock-transport tests were verified |
+| AI interpretation | Verified end to end with a local Ollama model (qwen2.5:3b): status, generation, storage, separate report section. The Anthropic path is NOT verified (no API key); only mock-transport tests cover it. The explicit "disabled" state was verified on the compose stack |
 | GitHub Actions workflow | NOT run: no remote, by instruction. YAML only |
 
 ## Problems found and fixed during verification
@@ -603,9 +604,7 @@ The calculated block and the AI block are separate sections with their own label
 
 ## AI interpretation
 
-### Real status (no provider configured)
-
-Command: `GET /api/ai/status; POST /api/companies/1/ai-summary`
+### Disabled state (compose stack, no provider configured)
 
 ```
 {"enabled":false,"reason":"No provider configured (set ANTHROPIC_API_KEY and ANTHROPIC_MODEL, or OLLAMA_URL and OLLAMA_MODEL)","label":"AI interpretation (not a calculation)"}
@@ -614,8 +613,29 @@ HTTP 200
 HTTP 503
 ```
 
+### Enabled state with a real local model
 
-Not verified against a live provider: there is no Anthropic key, and Ollama is installed on the machine but was not running and no model is installed. The tests use a mock HTTP transport. They check the request shape, that the prompt contains only calculated values, storage, and that the text appears only in the AI-labelled section of the report. They do not test model quality.
+Ollama and three models (qwen2.5:3b, llama3.2:1b, qwen2.5:1.5b) were already installed on the machine. I did not install them. I started a temporary `ollama serve` on port 11999 and a local API process on port 8020 against the scratch database, ingested one real Telefonica filing, and stopped both processes afterwards. The command was `GET /api/ai/status`, then `POST /api/companies/1/ai-summary`, then `GET /api/companies/1/report?format=markdown`.
+
+```
+{"enabled":true,"provider":"ollama","model":"qwen2.5:3b","label":"AI interpretation (not a calculation)"}
+AI interpretation (not a calculation) | ollama qwen2.5:3b
+For TELEFONICA SA as of the period end 2025-12-31, the financial ratios indicate a high-risk score (83.28 out of 100) attributed to components such as high debt-to-equity ratios, low cash ratio, and negative profitability metrics. The liquidity ratios (current, quick, and cash ratios) are notably low, suggesting the company may struggle with immediate cash flow. The ratio of net debt to EBITDA is also quite high, indicating that the company is heavily reliant on its earnings to service its debt. The profitability metrics, including gross margin, operating margin, and net margin, are all negative, which is concerning as it implies the company is incurring losses. The asset turnover and inventory turnover are also missing, making a complete assessment of the company's efficiency and liquidity difficult. These figures suggest a substantial risk for creditors and highlight areas needing significant improvement in management.
+(generation time: 4.9 s)
+```
+
+The report then shows this text under the heading "9. AI interpretation (not a calculation)", after all calculated sections, followed by the provider, model and timestamp. The text is stored and shown only in that section. It also shows why the separation matters. This small model made errors that the calculated sections contradict: it says that gross margin and operating margin are negative, but gross margin is not computed (the filing does not tag it) and the operating margin is +3.76 percent. Only the net margin is negative. The platform does not check or correct this text. It is labelled "not a calculation" for that reason.
+
+The Anthropic provider path is not verified against the live API (no key). The tests use a mock HTTP transport. They check the request shape, that the prompt contains only calculated values, storage, and that the text appears only in the AI-labelled section of the report. They do not test model quality.
+
+## OpenAPI
+
+```
+title: Verbatix Investment Risk Intelligence | version: 0.1.0 | openapi: 3.1.0 | paths: 24 | operations: 32
+['/api/ai/status', '/api/alert-rules', '/api/alert-rules/{rule_id}', '/api/alerts', '/api/alerts/metrics', '/api/alerts/{alert_id}', '/api/auth/login', '/api/auth/me', '/api/companies', '/api/companies/{company_id}', '/api/companies/{company_id}/ai-summary', '/api/companies/{company_id}/analysis', '/api/companies/{company_id}/filings', '/api/companies/{company_id}/history', '/api/companies/{company_id}/report', '/api/companies/{company_id}/scenarios', '/api/evaluations', '/api/ingest/company', '/api/ingest/macro', '/api/ingestions', '/api/macro/series', '/api/macro/series/{series_id}/observations', '/api/users', '/health']
+/docs HTTP 200
+/openapi.json HTTP 200
+```
 
 ## Tests and lint
 
@@ -667,7 +687,7 @@ tests/test_xbrl.py::test_real_telefonica_fy2024_values_and_dates PASSED
 tests/test_xbrl.py::test_volvo_retained_earnings_comes_from_equity_component PASSED
 tests/test_xbrl.py::test_other_entity_and_dimensioned_facts_are_ignored PASSED
 tests/test_xbrl.py::test_conflicting_duplicates_are_dropped_not_guessed PASSED
-================= 43 passed, 3 deselected, 1 warning in 11.36s =================
+================= 43 passed, 3 deselected, 1 warning in 11.38s =================
 ```
 
 
@@ -679,7 +699,7 @@ Command: `pytest -m live -v`
 tests/test_live.py::test_live_filings_entity_and_listing PASSED
 tests/test_live.py::test_live_ecb_and_worldbank PASSED
 tests/test_live.py::test_live_single_filing_parses PASSED
-============ 3 passed, 43 deselected, 1 warning in 96.03s (0:01:36) ============
+================= 3 passed, 43 deselected, 1 warning in 41.20s =================
 ```
 
 
@@ -715,7 +735,7 @@ console/page errors: ['Failed to load resource: the server responded with a stat
 ```
 
 
-The single console error is the expected HTTP 404 of `GET /api/companies/{id}/ai-summary` when no summary is stored. The UI shows "No AI interpretation stored." for it.
+The page logged one failed request, identified by the response listener of the script: `HTTP 404 GET http://localhost:8010/api/companies/1/ai-summary`. The API returns 404 when no summary is stored, and the UI shows "No AI interpretation stored." for it. No JavaScript error was raised.
 
 - docs/screenshots/01-companies.png: company list with latest score.
 - docs/screenshots/02-company-score-history.png: score card, history charts, ratio table, scenario form, AI panel (disabled), alerts.
@@ -729,8 +749,9 @@ The screenshots show that the flows ran (sign-in, navigation, scenario, charts, 
 ## What was not verified
 
 - GitHub Actions: no remote exists, so `.github/workflows/ci.yml` was never executed. It mirrors the local commands (ruff, pytest against a PostgreSQL 16 service).
-- AI interpretation with a real provider (see above).
+- The Anthropic provider path against the live API (see above).
 - Webhook delivery to an external HTTPS endpoint. The receiver was a container on the compose network.
+- Language versions: for one filing pair (Volvo FY2023, en and sv) the facts at the period end were identical; one prior-period cash comparative differed between the two files. Other issuers were not compared.
 - Other issuers: only Telefonica and Volvo were ingested and hand-checked. Issuers with other taxonomies (non-IFRS ESEF extensions) will have more missing data.
 - The Altman Z' coefficients and zones were confirmed in secondary sources only.
 - The data licence of filings.xbrl.org: the site states none. See docs/METHODOLOGY.md.
