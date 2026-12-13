@@ -48,7 +48,11 @@ async def lifespan(app: FastAPI):
         task.cancel()
 
 
-app = FastAPI(title="Verbatix Investment Risk Intelligence", version="0.1.3", lifespan=lifespan)
+DESCRIPTION = (
+    "Investment risk analysis on real ESEF/IFRS filings and public macro data. Calculated values (ratios, score, scenarios) are kept apart from optional "
+    "AI text, which is always labelled 'AI interpretation (not a calculation)'. Authenticate with POST /api/auth/login, then send the token as a Bearer header."
+)
+app = FastAPI(title="Verbatix Investment Risk Intelligence", version="0.2.0", description=DESCRIPTION, lifespan=lifespan)
 
 
 @app.middleware("http")

@@ -76,6 +76,83 @@ export DATABASE_URL=postgresql+psycopg://user:pass@localhost:5432/vir SECRET_KEY
 alembic upgrade head && uvicorn app.main:app
 ```
 
+## Run on Windows, macOS and Linux
+
+The API runs on Docker (Windows, macOS, Linux; images for `linux/amd64` and `linux/arm64`) or from source on Python 3.12 and PostgreSQL 16. Docker Desktop on Windows and macOS runs the Linux image. Use Docker Desktop or Docker Engine with the Compose plugin.
+
+Copy the settings file, then edit every value. Generate `SECRET_KEY` with `python -c "import secrets; print(secrets.token_hex(32))"` on any system.
+
+bash (macOS, Linux, Git Bash, WSL):
+
+```bash
+cp .env.example .env
+docker compose up -d --build --wait
+```
+
+PowerShell (Windows):
+
+```powershell
+Copy-Item .env.example .env
+docker compose up -d --build --wait
+```
+
+Use the published image instead of a local build. The image comes from GitHub Container Registry after a release tag is pushed. Set `VERBATIX_IMAGE_TAG` to pin a version (default `latest`):
+
+```bash
+docker compose -f docker-compose.image.yml up -d --wait
+```
+
+From source, with a PostgreSQL 16 server that you run yourself:
+
+```bash
+python3.12 -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+export DATABASE_URL=postgresql+psycopg://user:pass@localhost:5432/vir SECRET_KEY=$(python -c "import secrets; print(secrets.token_hex(32))")
+alembic upgrade head && uvicorn app.main:app
+```
+
+```powershell
+py -3.12 -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -e ".[dev]"
+$env:DATABASE_URL = "postgresql+psycopg://user:pass@localhost:5432/vir"
+$env:SECRET_KEY = python -c "import secrets; print(secrets.token_hex(32))"
+alembic upgrade head
+uvicorn app.main:app
+```
+
+The CI runs lint and a database-free smoke test on Ubuntu, Windows and macOS. See `.github/workflows/ci.yml`. The full test suite runs on Ubuntu with PostgreSQL.
+
+## AI platforms
+
+Two routes exist. Details, tool list and limits are in [docs/AI_PLATFORMS.md](docs/AI_PLATFORMS.md).
+
+OpenAPI route: import `http://localhost:8010/openapi.json` as an HTTP tool or action. Use Bearer authentication with the token from `POST /api/auth/login`.
+
+MCP route (stdio): install the extra, then add the server to an MCP client.
+
+```bash
+pip install -e ".[mcp]"
+```
+
+```json
+{
+  "mcpServers": {
+    "verbatix-risk": {
+      "command": "/path/to/.venv/bin/verbatix-risk-mcp",
+      "args": [],
+      "env": {
+        "VERBATIX_API_URL": "http://localhost:8010",
+        "VERBATIX_API_EMAIL": "viewer@example.com",
+        "VERBATIX_API_PASSWORD": "your-password"
+      }
+    }
+  }
+}
+```
+
+Use `VERBATIX_API_TOKEN` instead of email and password if you prefer a token. The server has ten tools: `list_companies`, `ingest_company`, `get_company_analysis`, `get_company_history`, `run_scenario`, `get_report`, `list_alerts`, `list_alert_rules`, `macro_series`, `ai_status`. `ingest_company` makes a real download and is slow. Every output labels calculated values apart from AI text.
+
 ## Configuration
 
 See `.env.example`. Main switches: `EVALUATION_INTERVAL_SECONDS` (scheduled evaluation, 0 = off), `ALERT_WEBHOOK_URL` (default webhook), `ANTHROPIC_API_KEY` + `ANTHROPIC_MODEL` or `OLLAMA_URL` + `OLLAMA_MODEL` (AI interpretation; empty = disabled). Logs are JSON lines on stdout.
@@ -96,9 +173,17 @@ The offline fixtures are real responses. The xBRL-JSON files are trimmed to the 
 
 `docs/VERIFICATION.md` holds the real command outputs: migrations, clean Docker start, real ingestion, hand-checked ratios, permission and error tests, scheduled alert evaluation, webhook delivery, UI screenshots, and what could not be verified.
 
+## Security
+
+- Passwords are hashed with bcrypt. Tokens are JWT with an expiry. Roles are checked on the server for every route.
+- The MCP server holds the token in memory only. It never prints the token or the password.
+- The MCP server exposes no approval step, no delete operation, no user management and no webhook change. An AI client cannot approve, close or delete anything through it.
+- The MCP server cannot do more than its API account. Use a `viewer` account for read-only use.
+- Do not give an AI platform an `admin` token.
+
 ## Limits
 
-Annual data only. Thresholds and weights are analyst conventions, not calibrated on default data. Scenarios are first-order. The AI feature is verified with a local Ollama model only; the Anthropic path is not verified against the live API, and small local models write text that can contradict the calculated figures. See [docs/METHODOLOGY.md](docs/METHODOLOGY.md) section 8. This tool supports analysis. It is not investment advice.
+Annual data only. Thresholds and weights are analyst conventions, not calibrated on default data. Scenarios are first-order. The AI feature is verified with a local Ollama model only; the Anthropic path is not verified against the live API, and small local models write text that can contradict the calculated figures. See [docs/METHODOLOGY.md](docs/METHODOLOGY.md) section 8. The MCP server uses stdio only: there is no hosted or HTTP endpoint. It was tested with the official MCP SDK client only, not with commercial AI clients. `ingest_company` can take minutes, and some clients stop a tool call after a shorter time. The multi-arch image workflow and the Windows and macOS CI jobs run on GitHub after you push a tag or a commit; they were not run locally. This tool supports analysis. It is not investment advice.
 
 ## Licence
 

@@ -767,3 +767,75 @@ The sections above were written before the repository existed on GitHub, so the 
 | CI | push | success | 2026-12-13 22:16:10 UTC | 19abb17 | 49171318293 |
 
 This update records only the workflow outcome. It does not repeat the local checks above, and it does not change them.
+
+
+## MCP server and platform packaging (2026-12-14)
+
+Run on macOS (arm64), Python 3.12.13, mcp 2.3.0, Docker engine 29.10.2 (colima). Output is as printed. The admin e-mail and password come from `.env` and are not shown. Because stderr and stdout were merged, the HTTP log lines of the child process come first.
+
+### Real stdio check against the live stack
+
+The stack used its own project name and host port, with a fresh database volume:
+
+```
+COMPOSE_PROJECT_NAME=vir-mcp-check API_PORT=18003 docker compose up -d --build --wait
+curl -s localhost:18003/health
+{"status":"ok"}
+```
+
+The check script starts the console script `verbatix-risk-mcp` as a child process over stdio, with the SDK client (initialize, list_tools, tool calls). It calls the real filings.xbrl.org source for Telefonica (one filing, about one minute):
+
+```
+VERBATIX_API_URL=http://localhost:18003 VERBATIX_API_EMAIL=... VERBATIX_API_PASSWORD=... python tools/mcp_stdio_check.py
+HTTP Request: POST http://localhost:18003/api/auth/login "HTTP/1.1 200 OK"
+HTTP Request: GET http://localhost:18003/api/ai/status "HTTP/1.1 200 OK"
+HTTP Request: GET http://localhost:18003/api/macro/series "HTTP/1.1 200 OK"
+HTTP Request: POST http://localhost:18003/api/ingest/company "HTTP/1.1 201 Created"
+HTTP Request: GET http://localhost:18003/api/companies "HTTP/1.1 200 OK"
+HTTP Request: GET http://localhost:18003/api/companies/1/analysis "HTTP/1.1 200 OK"
+HTTP Request: POST http://localhost:18003/api/companies/1/scenarios "HTTP/1.1 201 Created"
+HTTP Request: GET http://localhost:18003/api/companies/1/report?format=markdown "HTTP/1.1 200 OK"
+HTTP Request: GET http://localhost:18003/api/companies/1/history "HTTP/1.1 200 OK"
+HTTP Request: GET http://localhost:18003/api/alerts "HTTP/1.1 200 OK"
+HTTP Request: GET http://localhost:18003/api/alert-rules "HTTP/1.1 200 OK"
+HTTP Request: GET http://localhost:18003/api/companies/999999/analysis "HTTP/1.1 404 Not Found"
+Tool 'get_company_analysis' failed: 'Error executing tool get_company_analysis: Not found (404): Company 999999 not found'
+initialize: ok, server = verbatix-risk
+list_tools: 10 -> ai_status, get_company_analysis, get_company_history, get_report, ingest_company, list_alert_rules, list_alerts, list_companies, macro_series, run_scenario
+ai_status: ok, label='configuration' 
+  ai_status.status = {'enabled': False, 'reason': 'No provider configured (set ANTHROPIC_API_KEY and ANTHROPIC_MODEL, or OLLAMA_URL and OLLAMA_MODEL)', 'label': 'AI interpretation (not a calculation)'}
+macro_series: ok, label='source data (ECB, World Bank), stored with provenance' 
+  macro series stored: 0
+ingest_company: calling the real filings.xbrl.org source for 549300EEJH4FEPDBBR25 (slow)
+ingest_company: ok, label='ingestion result (source data stored with provenance)' 
+list_companies: ok, label='stored data' 
+  companies: [(1, 'TELEFONICA SA')]
+get_company_analysis: ok, label='calculated' 
+  score 83.28 rating high confidence 1.0 period 2025-12-31
+run_scenario: ok, label='calculated' 
+  base 83.28 stressed 97.71 delta 14.43
+get_report: ok, label='report: calculated sections, plus an AI section only where it says so' 
+  report chars: 9717 | first line: # Investment risk report: TELEFONICA SA
+get_company_history: ok, label='calculated' 
+list_alerts: ok, label='calculated' 
+list_alert_rules: ok, label='configuration' 
+not-found case: is_error = True | Error executing tool get_company_analysis: Not found (404): Company 999999 not found
+```
+
+Then `docker compose down -v` for project `vir-mcp-check` only. No container of that project remained. Other projects were not touched.
+
+### Test suite
+
+```
+pytest -q   ->  52 passed, 3 deselected (the 3 live tests)
+ruff check . -> All checks passed!
+```
+
+The 43 earlier tests still pass. 9 new tests in `tests/test_mcp.py` use an in-memory MCP client, the MCP server, the real FastAPI app (ASGI) and the real PostgreSQL 16 test database. They cover all ten tools, the exact tool list (no approval, delete, user or webhook tool), authentication failure (bad token, no credentials, wrong password), login with e-mail and refresh after a 401, permission failure (403 for a viewer), not found (404), an unreachable API and the absence of the token in tool output.
+
+### Architecture check of the image (what was and was not run)
+
+- Dependencies resolve to binary wheels only for both targets: `uv pip compile pyproject.toml --python-version 3.12 --python-platform x86_64-unknown-linux-gnu --only-binary :all:` and the same with `aarch64-unknown-linux-gnu`. Both exit 0. No dependency needs a compiler on either architecture. The base image `python:3.12-slim` and `postgres:16` are multi-arch. The Dockerfile has no architecture-specific line.
+- The image built locally for arm64 only (`docker build`, the package `verbatix_risk_mcp` imports inside it). The amd64 build and the `publish-image.yml` workflow were NOT run here: they run on GitHub when a `v*` tag is pushed.
+- The CI job `portability` (Ubuntu, Windows, macOS) was NOT run here. Its commands were run on macOS only: `pip install -e ".[dev]"`, `ruff check .`, `python tools/smoke_portability.py` (prints `openapi ok: 0.2.0 24 paths` and the ten tool names).
+- Nothing was tested on Windows.

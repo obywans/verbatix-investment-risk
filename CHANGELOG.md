@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.0 - 2026-12-14
+
+### Added
+
+- MCP server (`verbatix_risk_mcp`, stdio, console script `verbatix-risk-mcp`, extra `[mcp]`) with ten tools over the REST API. It exposes no approval, delete, user or webhook operation.
+- `docs/AI_PLATFORMS.md`: OpenAPI import and authentication, MCP configuration, and what the MCP server does not do.
+- Workflow `.github/workflows/publish-image.yml`: multi-arch image (linux/amd64, linux/arm64) to `ghcr.io/obywans/verbatix-investment-risk` on version tags.
+- `docker-compose.image.yml`: the same stack with the published image.
+- CI job `portability`: lint and a database-free smoke test on Ubuntu, Windows and macOS.
+- OpenAPI description and Bearer scheme description. `.gitattributes` with LF line endings.
+- Tests for the MCP server against the real API and PostgreSQL (9 tests).
+
 ## 0.1.3 - 2026-12-14
 
 ### Documentation
