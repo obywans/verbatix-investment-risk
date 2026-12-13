@@ -3,6 +3,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 WORKDIR /srv
 COPY pyproject.toml ./
 COPY app ./app
+COPY verbatix_risk_mcp ./verbatix_risk_mcp
 RUN pip install --no-cache-dir .
 COPY alembic.ini ./
 COPY alembic ./alembic

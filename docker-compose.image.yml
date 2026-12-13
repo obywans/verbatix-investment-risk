@@ -1,0 +1,31 @@
+# Same stack as docker-compose.yml, but the api service uses the published image (no local build).
+# Usage: docker compose -f docker-compose.image.yml up -d --wait
+# Pin a release with VERBATIX_IMAGE_TAG (for example 0.2.0); the default is latest.
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    image: ghcr.io/obywans/verbatix-investment-risk:${VERBATIX_IMAGE_TAG:-latest}
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+    ports:
+      - "${API_PORT:-8010}:8000"
+
+volumes:
+  pgdata:
