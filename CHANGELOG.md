@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.3 - 2026-12-14
+
+### Documentation
+
+- `docs/VERIFICATION.md` now records the GitHub Actions results (every run on `main` finished with `success`). The earlier local verification sections are unchanged.
+
 ## 0.1.0 - 2026-12-13
 
 First release.

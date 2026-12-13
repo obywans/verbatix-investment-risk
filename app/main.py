@@ -48,7 +48,7 @@ async def lifespan(app: FastAPI):
         task.cancel()
 
 
-app = FastAPI(title="Verbatix Investment Risk Intelligence", version="0.1.0", lifespan=lifespan)
+app = FastAPI(title="Verbatix Investment Risk Intelligence", version="0.1.3", lifespan=lifespan)
 
 
 @app.middleware("http")
