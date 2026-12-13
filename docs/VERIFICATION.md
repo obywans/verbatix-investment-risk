@@ -21,7 +21,7 @@ Everything below was produced by running the commands shown, on 2026-12-13, on m
 | ruff | passed |
 | UI with real data, screenshots with Playwright | taken, in docs/screenshots |
 | AI interpretation | Verified end to end with a local Ollama model (qwen2.5:3b): status, generation, storage, separate report section. The Anthropic path is NOT verified (no API key); only mock-transport tests cover it. The explicit "disabled" state was verified on the compose stack |
-| GitHub Actions workflow | NOT run: no remote, by instruction. YAML only |
+| GitHub Actions workflow | Not run when this document was written (no remote). It ran later on GitHub: see "Update 2026-12-14" at the end |
 
 ## Problems found and fixed during verification
 
@@ -748,7 +748,7 @@ The screenshots show that the flows ran (sign-in, navigation, scenario, charts, 
 
 ## What was not verified
 
-- GitHub Actions: no remote exists, so `.github/workflows/ci.yml` was never executed. It mirrors the local commands (ruff, pytest against a PostgreSQL 16 service).
+- GitHub Actions: no remote existed when this document was written, so `.github/workflows/ci.yml` had not been executed. It mirrors the local commands (ruff, pytest against a PostgreSQL 16 service). It ran later on GitHub: see "Update 2026-12-14" at the end.
 - The Anthropic provider path against the live API (see above).
 - Webhook delivery to an external HTTPS endpoint. The receiver was a container on the compose network.
 - Language versions: for one filing pair (Volvo FY2023, en and sv) the facts at the period end were identical; one prior-period cash comparative differed between the two files. Other issuers were not compared.
@@ -756,3 +756,14 @@ The screenshots show that the flows ran (sign-in, navigation, scenario, charts, 
 - The Altman Z' coefficients and zones were confirmed in secondary sources only.
 - The data licence of filings.xbrl.org: the site states none. See docs/METHODOLOGY.md.
 - Several API workers: the scheduler is an in-process asyncio task, so run one process.
+
+## Update 2026-12-14: GitHub Actions
+
+The sections above were written before the repository existed on GitHub, so the workflow in `.github/workflows/ci.yml` had not run. The repository has been public since 2026-12-13. The workflow runs on every push. Result read from the GitHub Actions run list on 2026-12-14: 2 of 2 runs finished with `success`.
+
+| Workflow | Event | Result | Started | Commit | Run id |
+|---|---|---|---|---|---|
+| CI | push | success | 2026-12-13 22:16:10 UTC | 19abb17 | 49171318449 |
+| CI | push | success | 2026-12-13 22:16:10 UTC | 19abb17 | 49171318293 |
+
+This update records only the workflow outcome. It does not repeat the local checks above, and it does not change them.
