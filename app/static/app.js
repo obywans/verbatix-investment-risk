@@ -197,6 +197,51 @@ async function viewAlerts() {
     el("h2", {}, "Evaluation log"), evals.length ? table(["Started", "Trigger", "Companies", "Alerts opened", "Webhooks delivered", "Errors"], evals.map(e => [e.started_at.slice(0, 19), e.trigger, e.companies_evaluated, e.alerts_opened, e.webhooks_delivered, e.errors])) : el("p", {class: "muted"}, "No evaluation yet."));
 }
 
+// ---------- projects (cash-flow model)
+async function viewProjects() {
+  const list = await api("/projects");
+  const err = errBox();
+  const form = canWrite() ? el("form", {class: "row", onsubmit: guard(err, async () => {
+    const file = form.csv.files[0];
+    const p = await post("/projects", {name: form.pname.value, currency: form.cur.value, discount_rate: Number(form.rate.value) / 100});
+    if (file) await api("/projects/" + p.id + "/lines/csv", {method: "POST", headers: {"Content-Type": "text/csv"}, body: await file.text()});
+    location.hash = "#/project/" + p.id;
+  })}, el("label", {}, "Project name", el("input", {name: "pname", required: true, maxlength: 200})), el("label", {}, "Currency", el("input", {name: "cur", value: "EUR", pattern: "[A-Za-z]{3}", required: true, style: "width:70px"})),
+     el("label", {}, "Discount rate % (your input)", el("input", {name: "rate", type: "number", step: "any", min: 0, max: 100, value: 10, required: true})),
+     el("label", {}, "Cash-flow CSV: period,category,label,amount", el("input", {name: "csv", type: "file", accept: ".csv,text/csv", style: "width:260px"})), el("button", {}, "Create project")) : null;
+  put($app, el("h2", {}, "Projects"), el("p", {class: "muted"}, "Cash-flow model of one investment project. NPV, IRR and payback are calculated from the uploaded lines. Amounts are signed: inflow +, outflow -."), form, err,
+    list.length ? table(["Project", "Currency", "Discount rate", "Lines", "Created"], list.map(p => [el("a", {class: "link", href: "#/project/" + p.id}, p.name), p.currency, (p.discount_rate * 100).toFixed(2) + " %", p.line_count, p.created_at.slice(0, 16)])) : el("p", {class: "muted"}, "No projects yet."));
+}
+
+async function viewProject(id) {
+  const p = await api("/projects/" + id);
+  const err = errBox(), out = el("div");
+  const sl = (n, l) => el("label", {}, l, el("input", {name: n, type: "range", min: -50, max: 50, step: 5, value: 0, style: "width:180px"}), el("output", {name: n + "o"}, "0 %"));
+  const f = el("form", {class: "row"}, sl("rev", "Revenue change"), sl("opx", "Operating cost change"), sl("cpx", "Capex change"),
+    el("label", {}, "Discount rate % (blank = stored " + (p.discount_rate * 100).toFixed(2) + ")", el("input", {name: "rate", type: "number", step: "any", min: 0, max: 100})));
+  const run = guard(err, async () => {
+    for (const n of ["rev", "opx", "cpx"]) f[n + "o"].textContent = f[n].value + " %";
+    const body = {revenue_pct: Number(f.rev.value), operating_cost_pct: Number(f.opx.value), capex_pct: Number(f.cpx.value)};
+    if (f.rate.value !== "") body.discount_rate = Number(f.rate.value) / 100;
+    renderProject(out, await post("/projects/" + id + "/evaluate", body));
+  });
+  f.addEventListener("input", run);
+  const del = canWrite() ? el("button", {class: "sec", onclick: guard(err, async () => { if (confirm("Delete this project?")) { await api("/projects/" + id, {method: "DELETE"}); location.hash = "#/projects"; } })}, "Delete project") : null;
+  put($app, el("h2", {}, p.name, " ", el("span", {class: "muted"}, p.currency + " | " + p.line_count + " lines | stored discount rate " + (p.discount_rate * 100).toFixed(2) + " %")), del,
+    el("section", {class: "card calc"}, el("h3", {}, "Scenario", tag("Calculated", "calc")), f, err, out));
+  await run();
+}
+
+function renderProject(box, r) {
+  const b = r.base, s = r.scenario, yrs = v => v == null ? "not recovered" : v.toFixed(2) + " years", pct = v => v == null ? "n/a" : (v * 100).toFixed(2) + " %";
+  const [cb, cv] = chartBox();
+  put(box, table(["Result", "Base", "Scenario"], [["NPV (" + b.inputs.currency + ")", fmt(b.npv), fmt(s.npv)], ["IRR", pct(b.irr), pct(s.irr)], ["Payback", yrs(b.payback_years), yrs(s.payback_years)],
+      ["Discount rate", pct(b.inputs.discount_rate), pct(s.inputs.discount_rate)], ["Outflow at t=0", fmt(b.total_outflow_t0), fmt(s.total_outflow_t0)]]),
+    [b, s].map(x => x.irr_reason ? el("p", {class: "muted"}, x.irr_reason) : null).filter((x, i, a) => x && (i === 0 || x.textContent !== a[0].textContent)),
+    cb, el("p", {class: "muted"}, "Calculated from the uploaded lines with the formulas in docs/METHODOLOGY.md. Calculated, not an AI interpretation. The discount rate is your input."));
+  chart(cv, {type: "bar", data: {labels: b.flows.map(x => "t=" + x.period), datasets: [{label: "Base net cash flow", data: b.flows.map(x => x.net_cash_flow), backgroundColor: "#1f6f43"}, {label: "Scenario net cash flow", data: s.flows.map(x => x.net_cash_flow), backgroundColor: "#b3541e"}]}});
+}
+
 // ---------- router
 async function route() {
   killCharts();
@@ -205,9 +250,9 @@ async function route() {
   nav.hidden = false;
   put(who, email + " (" + role + ")", el("button", {class: "sec", onclick: logout}, "Sign out"));
   const [, tab, arg] = (location.hash || "#/companies").split("/");
-  nav.querySelectorAll("a").forEach(a => a.classList.toggle("on", a.dataset.tab === (tab === "company" ? "companies" : tab)));
+  nav.querySelectorAll("a").forEach(a => a.classList.toggle("on", a.dataset.tab === (tab === "company" ? "companies" : tab === "project" ? "projects" : tab)));
   try {
-    if (tab === "company") await viewCompany(arg); else if (tab === "macro") await viewMacro(); else if (tab === "alerts") await viewAlerts(); else await viewCompanies();
+    if (tab === "company") await viewCompany(arg); else if (tab === "macro") await viewMacro(); else if (tab === "alerts") await viewAlerts(); else if (tab === "projects") await viewProjects(); else if (tab === "project") await viewProject(arg); else await viewCompanies();
   } catch (e) { put($app, el("div", {class: "err"}, e.message)); }
 }
 window.addEventListener("hashchange", route);

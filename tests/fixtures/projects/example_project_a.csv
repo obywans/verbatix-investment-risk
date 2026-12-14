@@ -1,0 +1,12 @@
+period,category,label,amount
+0,capex,Example build cost,-1000
+0,working_capital,Example initial stock,-100
+1,revenue,Example sales,600
+1,operating_cost,Example running cost,-250
+2,revenue,Example sales,700
+2,operating_cost,Example running cost,-260
+2,tax,Example tax,-40
+3,revenue,Example sales,750
+3,operating_cost,Example running cost,-270
+3,tax,Example tax,-50
+3,terminal_value,Example residual value,300

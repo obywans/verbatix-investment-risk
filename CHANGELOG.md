@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Project cash-flow model: tables `project_model` and `project_cash_line` (Alembic 0002), service `app/services/project_model.py` (NPV, IRR by bisection, payback with linear interpolation, scenarios), endpoints under `/api/projects` (JSON and CSV upload), a Projects view in the UI and tests. A calculation, no AI. Method: `docs/METHODOLOGY.md`, section 9.
+
 ## 0.2.2 - 2026-12-14
 
 ### Fixed

@@ -14,7 +14,7 @@ from app.config import get_settings
 from app.db import SessionLocal
 from app.logging_conf import setup_logging
 from app.models import User
-from app.routers import alerts, auth, companies, macro
+from app.routers import alerts, auth, companies, macro, projects
 from app.security import hash_password
 from app.services.alerts import scheduler_loop
 
@@ -78,6 +78,6 @@ def health():
     return {"status": "ok"}
 
 
-for r in (auth.router, companies.router, macro.router, alerts.router):
+for r in (auth.router, companies.router, macro.router, alerts.router, projects.router):
     app.include_router(r)
 app.mount("/", StaticFiles(directory=Path(__file__).parent / "static", html=True), name="static")

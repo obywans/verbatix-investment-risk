@@ -912,3 +912,78 @@ servidor detenido
 Reading of the output: ruff passes; the full test suite passes against a real PostgreSQL on Windows (the live-network tests are deselected, as in CI); the application starts with `uvicorn`, applies its migrations, and answers health, OpenAPI, login, wrong password (401), and a protected route with (200) and without (401) a token. The login password and the secret key were random values created for the run.
 
 Two earlier attempts failed because of the check script, not because of the project: PostgreSQL refuses to start under an administrator account, and the script first made a secret key shorter than 32 characters. The script was fixed and rerun. The output above comes from the rerun.
+
+## Project cash-flow model (Unreleased)
+
+All data is synthetic ("Example Project A", fixture `tests/fixtures/projects/example_project_a.csv`). Checked on a scratch PostgreSQL 16 container and a local uvicorn process.
+
+### Lint and tests
+
+Commands: `ruff check .` and `pytest -q`
+
+```
+All checks passed!
+69 passed, 3 deselected in 15.65s
+```
+
+52 existing tests and 17 new tests (`tests/test_project_model.py`). Hand-checked values are in the comments of the tests: flows [-100, 110] give IRR 10 percent and NPV 0 at 10 percent; flows [-100, 60, 60] give NPV 4.132231 at 10 percent and payback 1.666667; Example Project A gives NPV 97.2201 at 10 percent.
+
+### Migration 0002 (upgrade, downgrade, upgrade, check)
+
+Commands: `alembic downgrade 0001; alembic current; alembic upgrade head; alembic current; alembic check`
+
+```
+0001
+0002 (head)
+No new upgrade operations detected.
+```
+
+The test `test_migration_upgrade_downgrade_upgrade` runs the same cycle inside pytest.
+
+### curl against the running app (local uvicorn, port 8091)
+
+```
+$ curl GET /api/projects (no token)
+HTTP 401
+
+$ POST /api/projects as viewer
+{"detail":"Requires role: analyst or admin"} HTTP 403
+
+$ POST /api/projects as analyst
+{"id":1,"name":"Example Project A","currency":"EUR","discount_rate":0.1,"created_at":"2026-12-14T02:11:44.617411Z","line_count":0,"lines":[]} HTTP 201
+
+$ POST /api/projects/1/lines/csv as analyst (response cut to 200 chars)
+{"id":1,"name":"Example Project A","currency":"EUR","discount_rate":0.1,"created_at":"2026-12-14T02:11:44.617411Z","line_count":11,"lines":[{"id":1,"period":0,"category":"capex","label":"Example build
+
+$ POST /api/projects/1/lines/csv with a bad category (analyst)
+{"detail":"CSV rejected, nothing stored. row 3: category must be one of revenue, operating_cost, capex, tax, working_capital, terminal_value, other"} HTTP 422
+
+$ POST /api/projects/1/lines/csv as viewer
+{"detail":"Requires role: analyst or admin"} HTTP 403
+
+$ POST /api/projects/1/evaluate as viewer, revenue +10 percent
+{"project_id":1,"name":"Example Project A","base":{"label":"Calculation (not an AI interpretation)","inputs":{"currency":"EUR","discount_rate":0.1,"periods":4,"line_count":11},"flows":[{"period":0,"net_cash_flow":-1100.0},{"period":1,"net_cash_flow":350.0},{"period":2,"net_cash_flow":400.0},{"period":3,"net_cash_flow":730.0}],"total_outflow_t0":-1100.0,"npv":97.2201,"irr":0.14359707,"irr_reason":null,"payback_years":2.479452,"scenario_applied":{}},"scenario":{"label":"Calculation (not an AI interpretation)","inputs":{"currency":"EUR","discount_rate":0.1,"periods":4,"line_count":11},"flows":[{"period":0,"net_cash_flow":-1100.0},{"period":1,"net_cash_flow":410.0},{"period":2,"net_cash_flow":470.0},{"period":3,"net_cash_flow":805.0}],"total_outflow_t0":-1100.0,"npv":265.9654,"irr":0.21743921,"irr_reason":null,"payback_years":2.273292,"scenario_applied":{"revenue_pct":10.0}}}
+HTTP 200
+
+$ GET /api/projects as viewer
+[{"id":1,"name":"Example Project A","currency":"EUR","discount_rate":0.1,"created_at":"2026-12-14T02:11:44.617411Z","line_count":11,"lines":null}] HTTP 200
+
+$ DELETE /api/projects/1 as viewer
+HTTP 403
+```
+
+### UI
+
+Command: `python tools/ui_screenshot_projects.py` (Chromium via Playwright, analyst login, CSV upload, revenue slider at +10 percent)
+
+```
+console/page errors: none
+```
+
+Screenshot: `docs/screenshots/07-project-cashflow.png`. It shows that the flow ran. It is not an automated UI test suite.
+
+### Not verified
+
+- Several IRR on flows with more than one sign change: only the warning text path is implemented, no hand-checked case in the tests.
+- CSV files near the size limit are rejected after the body is read (limit 1 MB); no reverse proxy limit was tested.
+- GitHub Actions on this branch (nothing was pushed).

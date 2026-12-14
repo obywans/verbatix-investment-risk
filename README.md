@@ -42,7 +42,10 @@ flowchart LR
 | Scenarios: revenue shock, rate shock, FX exposure | `POST /api/companies/{id}/scenarios` |
 | Alert rules (threshold, change), scheduled and manual evaluation, alert lifecycle, webhook delivery | `/api/alert-rules`, `/api/alerts`, `/api/evaluations` |
 | Evidence-based report (every figure with concept, period, filing, source URL, retrieval date) | `GET /api/companies/{id}/report?format=html\|markdown` |
+| Project cash-flow model: upload the cash-flow lines of one project (CSV or JSON), get NPV, IRR, payback and scenarios. A calculation, no AI | `/api/projects` (see below), [docs/METHODOLOGY.md](docs/METHODOLOGY.md) section 9 |
 | Optional AI interpretation, off unless configured | `GET /api/ai/status`, `POST /api/companies/{id}/ai-summary` |
+
+Project cash-flow model API: `POST /api/projects` (create, lines as JSON), `POST /api/projects/{id}/lines/csv` (body = CSV text with columns `period,category,label,amount`, replaces the lines), `GET /api/projects`, `GET /api/projects/{id}`, `POST /api/projects/{id}/evaluate` (body = `revenue_pct`, `operating_cost_pct`, `capex_pct`, `discount_rate`; returns base and scenario), `DELETE /api/projects/{id}`. `viewer` reads and evaluates. `analyst` and `admin` create, upload and delete.
 
 Roles: `viewer` reads. `analyst` ingests, runs scenarios, manages rules and alerts. `admin` also manages users, deletes data and sets webhook URLs. Errors follow HTTP: 401 no or bad token, 403 wrong role, 404 unknown id, 409 conflict (duplicate user, invalid alert transition), 422 validation, 502 data source failure.
 

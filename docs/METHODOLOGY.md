@@ -150,3 +150,21 @@ Optional and separate. The prompt contains calculated values only. The output is
 - Thresholds and weights are not statistically calibrated.
 - Company coverage is EU/EEA/UK ESEF filers.
 - Scenarios are first-order and pro-forma.
+
+## 9. Project cash-flow model
+
+This module is a calculation, not an AI interpretation. It takes the signed cash-flow lines of ONE investment project (inflow +, outflow -) and returns NPV, IRR, payback and scenario results. It does not forecast, rate or recommend. The discount rate is an input stored on the model. The tool never chooses it.
+
+Lines have a period t (integer, t >= 0, t = 0 is the start), a category and an amount. Categories: revenue, operating_cost, capex, tax, working_capital, terminal_value, other. The category matters only for scenarios.
+
+| Result | Formula |
+|---|---|
+| Net cash flow CF_t | Sum of the amounts of all lines with period t. A period with no line has CF_t = 0. |
+| NPV at rate r | Sum over t of CF_t / (1+r)^t. Period 0 is not discounted. r is a decimal (0.10 = 10 percent). |
+| IRR | The rate where NPV = 0, found by bisection on [-99 percent, 1000 percent]. It is null, with a reason, when the net cash flows never change sign or when NPV does not cross zero in that range. With more than one sign change several IRR can exist: the value shown is the one bisection found and the reason says so. |
+| Payback (years) | Cumulative CF_0..CF_t. At the first period t where the cumulative sum reaches 0, payback = (t-1) + (-cumulative_{t-1}) / CF_t (linear inside the period). Null when it is not recovered in the horizon. It is not discounted. |
+| Total outflow at t=0 | Sum of the negative line amounts of period 0 (gross, not net of inflows at t=0). |
+
+Scenario parameters (all optional, default no change): `revenue_pct`, `operating_cost_pct`, `capex_pct` multiply every line of that category by (1 + pct/100). `discount_rate` replaces the stored rate. Other categories are not changed. The result echoes the parameters that were applied (`scenario_applied`) and always includes the base result next to the scenario result.
+
+Limits: a CSV upload replaces all lines of the model. Periods have no calendar meaning (the user decides if t is a year or a month, and payback is in those units). There is no inflation, financing or tax logic: the user supplies tax and working-capital lines.

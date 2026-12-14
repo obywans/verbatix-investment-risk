@@ -4,6 +4,9 @@ from typing import Literal
 from pydantic import AnyHttpUrl, BaseModel, ConfigDict, EmailStr, Field, field_validator, model_validator
 
 from app.services.alerts import METRIC_KEYS
+from app.services.project_model import Category
+
+MAX_LINES = 5000
 
 
 class ORM(BaseModel):
@@ -174,3 +177,35 @@ class EvaluationOut(ORM):
     alerts_opened: int
     webhooks_delivered: int
     errors: int
+
+
+class CashLineIn(BaseModel):
+    period: int = Field(ge=0, le=200)
+    category: Category
+    label: str = Field(max_length=200)
+    amount: float = Field(gt=-1e15, lt=1e15, description="Signed: inflow positive, outflow negative")
+
+
+class ProjectCreate(BaseModel):
+    name: str = Field(min_length=1, max_length=200)
+    currency: str = Field(pattern=r"^[A-Za-z]{3}$")
+    discount_rate: float = Field(ge=0, le=1, description="Decimal: 0.10 = 10 percent. Chosen by the user, never by the tool.")
+    lines: list[CashLineIn] = Field(default_factory=list, max_length=MAX_LINES)
+
+
+class CashLineOut(ORM):
+    id: int
+    period: int
+    category: str
+    label: str
+    amount: float
+
+
+class ProjectOut(ORM):
+    id: int
+    name: str
+    currency: str
+    discount_rate: float
+    created_at: datetime
+    line_count: int = 0
+    lines: list[CashLineOut] | None = None

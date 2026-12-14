@@ -1,7 +1,7 @@
 from datetime import date, datetime
 from decimal import Decimal
 
-from sqlalchemy import JSON, BigInteger, Boolean, Date, DateTime, ForeignKey, Integer, Numeric, String, Text, UniqueConstraint, func
+from sqlalchemy import JSON, BigInteger, Boolean, CheckConstraint, Date, DateTime, ForeignKey, Integer, Numeric, String, Text, UniqueConstraint, func
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 ROLES = ("admin", "analyst", "viewer")
@@ -195,3 +195,28 @@ class AiSummary(Base):
     text: Mapped[str] = mapped_column(Text)
     created_at: Mapped[datetime] = _now()
     user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+
+
+class ProjectModel(Base):
+    """Cash-flow model of ONE investment project. The discount rate is declared by the user."""
+
+    __tablename__ = "project_model"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(200))
+    currency: Mapped[str] = mapped_column(String(3))
+    discount_rate: Mapped[float] = mapped_column(Numeric(9, 6))  # decimal: 0.10 = 10 percent
+    created_by: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    created_at: Mapped[datetime] = _now()
+    lines: Mapped[list["ProjectCashLine"]] = relationship(back_populates="model", cascade="all, delete-orphan", passive_deletes=True, order_by="ProjectCashLine.id")
+
+
+class ProjectCashLine(Base):
+    __tablename__ = "project_cash_line"
+    __table_args__ = (CheckConstraint("period >= 0", name="ck_project_cash_line_period"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    model_id: Mapped[int] = mapped_column(ForeignKey("project_model.id", ondelete="CASCADE"), index=True)
+    period: Mapped[int] = mapped_column(Integer)
+    category: Mapped[str] = mapped_column(String(20))  # revenue | operating_cost | capex | tax | working_capital | terminal_value | other
+    label: Mapped[str] = mapped_column(String(200))
+    amount: Mapped[float] = mapped_column(Numeric(20, 4))  # signed: inflow +, outflow -
+    model: Mapped[ProjectModel] = relationship(back_populates="lines")
