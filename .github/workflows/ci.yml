@@ -4,7 +4,12 @@ on:
   pull_request:
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
     services:
       postgres:
         image: postgres:16
@@ -33,8 +38,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-22.04, ubuntu-24.04, ubuntu-26.04, ubuntu-24.04-arm, windows-2022, windows-2025, windows-11-arm, macos-15, macos-26, macos-15-intel]
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
     env:
       DATABASE_URL: postgresql+psycopg://smoke:smoke@localhost:5432/smoke  # never connected
       SECRET_KEY: ci-only-secret-key-0123456789abcdef0123456789
