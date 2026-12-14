@@ -211,4 +211,6 @@ MIT, see [LICENSE](LICENSE). Chart.js 4.6.3 is vendored under its MIT licence (`
 
 ## Contact
 
+Author: Hudisteanu Marius
+
 obywans@gmail.com
