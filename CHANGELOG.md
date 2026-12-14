@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- CI: macOS 26 on arm64 is no longer in the matrix. GitHub often had no free macOS arm64 runner and cancelled the job, so runs showed as failed without a code error. macOS 26 on arm64 passed on 2026-12-14 (see `docs/VERIFICATION.md`). macOS 15 on arm64 and macOS 15 on Intel stay in CI.
+
 ## 0.3.1 - 2026-12-14
 
 ### Changed

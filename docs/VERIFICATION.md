@@ -998,3 +998,5 @@ GitHub Actions run 49376112248 (https://github.com/obywans/verbatix-investment-r
 - Windows 11 arm64 (earlier run on the same branch): install failed. pip reported `ResolutionImpossible` for `psycopg-binary`, which has no wheel for Windows on arm64. The job was removed from the matrix.
 
 Update (2026-12-14, 20:56): GitHub Actions run 49383785851 on branch `main` (https://github.com/obywans/verbatix-investment-risk/actions/runs/49383785851): macOS 15 arm64, macOS 26 arm64 and macOS 15 Intel all success. The earlier cancelled macOS arm64 jobs are now verified.
+
+Update (2026-12-14, 22:05): macOS 26 on arm64 removed from the CI matrix because of repeated runner cancellations. Its last result in this section is the one that counts.
