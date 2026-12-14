@@ -128,7 +128,7 @@ The CI runs lint and a database-free smoke test on Ubuntu (22.04, 24.04, 26.04, 
 
 ### Verified platforms
 
-Checked on 2026-12-14 for version 0.3.1. The CI results come from GitHub Actions on every push.
+Checked on 2026-12-14 for version 0.3.2. The CI results come from GitHub Actions on every push.
 
 | Platform | What was checked | Result |
 |---|---|---|
