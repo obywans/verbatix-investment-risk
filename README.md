@@ -124,17 +124,18 @@ alembic upgrade head
 uvicorn app.main:app
 ```
 
-The CI runs lint and a database-free smoke test on Ubuntu, Windows and macOS. See `.github/workflows/ci.yml`. The full test suite runs on Ubuntu with PostgreSQL.
+The CI runs lint and a database-free smoke test on Ubuntu (22.04, 24.04, 26.04, and 24.04 on arm64), Windows Server (2022, 2025) and macOS (15 and 26 on arm64, 15 on Intel). See `.github/workflows/ci.yml`. The full test suite runs with PostgreSQL on Ubuntu 24.04 (x86_64 and arm64).
 
 ### Verified platforms
 
-Checked on 2026-12-14 for version 0.2.0. The CI results come from GitHub Actions on every push.
+Checked on 2026-12-14 for version 0.3.1. The CI results come from GitHub Actions on every push.
 
 | Platform | What was checked | Result |
 |---|---|---|
-| Ubuntu (GitHub Actions) | Install, ruff, OpenAPI smoke test, full test suite on PostgreSQL | Pass |
-| Windows (GitHub Actions) | Install, ruff, OpenAPI smoke test, no database | Pass |
-| macOS (GitHub Actions) | Install, ruff, OpenAPI smoke test, no database | Pass |
+| Ubuntu 24.04 on x86_64 and on arm64 (GitHub Actions) | Install, ruff, OpenAPI smoke test, full test suite on PostgreSQL | Pass |
+| Ubuntu 22.04 and 26.04 (GitHub Actions) | Install, ruff, OpenAPI smoke test, no database | Pass |
+| Windows Server 2022 and 2025 (GitHub Actions) | Install, ruff, OpenAPI smoke test, no database | Pass |
+| macOS 15 on arm64 and on Intel (GitHub Actions) | Install, ruff, OpenAPI smoke test, no database | Pass |
 | macOS arm64 (local) | Full test suite, Docker Compose stack, MCP server over stdio | Pass |
 | Docker image, linux/amd64 and linux/arm64 | Built and published to ghcr.io by CI. The manifest was read without a login. | Pass |
 | Docker image, linux/amd64, run on an x86_64 Ubuntu 26.04 host | Pulled from ghcr.io and started with docker-compose.image.yml: health, OpenAPI version, login, wrong password, protected route with and without token, MCP SDK import | Pass |
@@ -142,6 +143,8 @@ Checked on 2026-12-14 for version 0.2.0. The CI results come from GitHub Actions
 
 Not verified:
 
+- Windows 11 on arm64. `psycopg[binary]` has no wheel for Windows on arm64, so the install fails. It is not in CI.
+- macOS 26 on arm64 in CI. GitHub cancelled the job because no macOS arm64 runner took it ("Due to capacity constraints"). The code did not fail.
 - Docker Desktop on Windows. The mini PC used for the native run has virtualization disabled in its firmware.
 - The full test suite on the Windows and macOS runners of GitHub Actions. It ran natively on Windows (see the table), not in CI.
 - The MCP server with any client other than the official MCP SDK client.
