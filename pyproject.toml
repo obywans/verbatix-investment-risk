@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "verbatix-investment-risk"
-version = "0.2.0"
+version = "0.2.1"
 description = "Investment risk intelligence: ratios, evidence-backed risk scores, scenarios and alerts on real ESEF/IFRS filings and public macro data."
 authors = [{ name = "Hudisteanu Marius", email = "obywans@gmail.com" }]
 license = { text = "MIT" }
