@@ -1000,3 +1000,5 @@ GitHub Actions run 49376112248 (https://github.com/obywans/verbatix-investment-r
 Update (2026-12-14, 20:56): GitHub Actions run 49383785851 on branch `main` (https://github.com/obywans/verbatix-investment-risk/actions/runs/49383785851): macOS 15 arm64, macOS 26 arm64 and macOS 15 Intel all success. The earlier cancelled macOS arm64 jobs are now verified.
 
 Update (2026-12-14, 22:05): macOS 26 on arm64 removed from the CI matrix because of repeated runner cancellations. Its last result in this section is the one that counts.
+
+Update (2026-12-14, 22:30): macOS 15 on arm64 moved to a weekly workflow, `.github/workflows/macos-arm-weekly.yml`. On push, GitHub cancelled that job again for lack of runners (run for commit 37d940c; no code error).

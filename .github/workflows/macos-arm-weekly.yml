@@ -1,0 +1,22 @@
+name: macOS arm64 weekly
+# macOS arm64 runners are often busy on GitHub, so this check runs once a week instead of on every push.
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+jobs:
+  portability-macos-arm64:
+    runs-on: macos-15
+    timeout-minutes: 20
+    env:
+      DATABASE_URL: postgresql+psycopg://smoke:smoke@localhost:5432/smoke  # never connected
+      SECRET_KEY: ci-only-secret-key-0123456789abcdef0123456789
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e ".[dev]"
+      - run: ruff check .
+      - run: python tools/smoke_portability.py
