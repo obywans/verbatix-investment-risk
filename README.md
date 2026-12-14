@@ -135,11 +135,12 @@ Checked on 2026-12-14 for version 0.2.0. The CI results come from GitHub Actions
 | macOS arm64 (local) | Full test suite, Docker Compose stack, MCP server over stdio | Pass |
 | Docker image, linux/amd64 and linux/arm64 | Built and published to ghcr.io by CI. The manifest was read without a login. | Pass |
 | Docker image, linux/amd64, run on an x86_64 Ubuntu 26.04 host | Pulled from ghcr.io and started with docker-compose.image.yml: health, OpenAPI version, login, wrong password, protected route with and without token, MCP SDK import | Pass |
+| Windows 11 Pro (native, Intel N100 mini PC, no Docker) | Python 3.12.10 and PostgreSQL 16.11: install, ruff, full test suite (52 passed), migration, `uvicorn`, health, OpenAPI, login, wrong password, protected route with and without token | Pass |
 
 Not verified:
 
-- Docker Desktop on Windows, and a native run of the application on Windows.
-- The full test suite on Windows and macOS in CI.
+- Docker Desktop on Windows. The mini PC used for the native run has virtualization disabled in its firmware.
+- The full test suite on the Windows and macOS runners of GitHub Actions. It ran natively on Windows (see the table), not in CI.
 - The MCP server with any client other than the official MCP SDK client.
 
 ## AI platforms

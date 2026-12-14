@@ -881,3 +881,34 @@ The same script, run on the same host against the published image `0.2.2`:
 ```
 
 The MCP SDK now imports inside the image.
+
+## Native run on Windows (2026-12-14)
+
+Machine: a mini PC with an Intel N100 processor (4 cores, 16 GB of memory), Windows 11 Pro build 22631. No Docker: its firmware has virtualization disabled. The check used Python 3.12.10 (the last 3.12 release with a Windows installer) installed for one user, and PostgreSQL 16.11 from the EnterpriseDB binaries zip, started on 127.0.0.1 only with a throwaway test database. The source was `git archive` of the tag `v0.2.2`. The same script ran the steps below and printed this output:
+
+```
+== host: Microsoft Windows 11 Pro build 22631, Intel(R) N100
+== python: Python 3.12.10
+== venv + pip install -e .[dev,mcp]
+venv reused from the previous run (pip install exit code was 0)
+== database (PostgreSQL 16 portable, 127.0.0.1:5434)
+postgres ready: True
+== ruff
+All checks passed!
+== pytest
+....................................................                     [100%]
+52 passed, 3 deselected in 37.00s
+== native run: alembic + uvicorn
+health: {"status":"ok"}
+openapi: 0.2.2, 24 paths
+login: 200 token=True
+wrong password: 401
+no token on protected route: 401
+with token: 200
+servidor detenido
+== DONE risk
+```
+
+Reading of the output: ruff passes; the full test suite passes against a real PostgreSQL on Windows (the live-network tests are deselected, as in CI); the application starts with `uvicorn`, applies its migrations, and answers health, OpenAPI, login, wrong password (401), and a protected route with (200) and without (401) a token. The login password and the secret key were random values created for the run.
+
+Two earlier attempts failed because of the check script, not because of the project: PostgreSQL refuses to start under an administrator account, and the script first made a secret key shorter than 32 characters. The script was fixed and rerun. The output above comes from the rerun.
