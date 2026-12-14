@@ -839,3 +839,25 @@ The 43 earlier tests still pass. 9 new tests in `tests/test_mcp.py` use an in-me
 - The image built locally for arm64 only (`docker build`, the package `verbatix_risk_mcp` imports inside it). The amd64 build and the `publish-image.yml` workflow were NOT run here: they run on GitHub when a `v*` tag is pushed.
 - The CI job `portability` (Ubuntu, Windows, macOS) was NOT run here. Its commands were run on macOS only: `pip install -e ".[dev]"`, `ruff check .`, `python tools/smoke_portability.py` (prints `openapi ok: 0.2.0 24 paths` and the ten tool names).
 - Nothing was tested on Windows.
+
+## Image check on an x86_64 host (2026-12-14)
+
+Host: Ubuntu 26.04 LTS, x86_64, 4 cores, Docker 29.10 with Compose 5.8, separate from the development Mac (arm64). The check pulled the published image `ghcr.io/obywans/verbatix-investment-risk:0.2.1` without building anything, started it with `docker-compose.image.yml` and a fresh database, then removed only its own containers and volume. Secrets were random values created for the run. The script printed one line per check:
+
+```
+== pull + up (risk 0.2.1)
+== arch: amd64/linux size=308987354
+== host arch: x86_64
+== health: {"status":"ok"}
+== openapi: 0.2.1 24 paths
+== login /api/auth/login: 200
+== login wrong password: 401
+== no token on protected route: 401
+== with token: 200
+== mcp command in image: /usr/local/bin/verbatix-risk-mcp Traceback (most recent call last):   File "<string>", line 1, in <module> ModuleNotFoundError: No module named 'mcp'
+== api log lines with error/traceback:
+```
+
+Reading of the output: the API started on x86_64, ran its migration and answered; the version is the published one; a wrong password gives 401; a protected route gives 401 without a token and 200 with one. The lines with "error" in the log are INFO messages of the `uvicorn.error` logger.
+
+Finding: the image contains the command `verbatix-risk-mcp`, but `import mcp` fails inside the image. The MCP SDK was not installed in the image. This is fixed in 0.2.2 (see CHANGELOG).

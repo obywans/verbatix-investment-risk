@@ -4,7 +4,7 @@ WORKDIR /srv
 COPY pyproject.toml ./
 COPY app ./app
 COPY verbatix_risk_mcp ./verbatix_risk_mcp
-RUN pip install --no-cache-dir .
+RUN pip install --no-cache-dir ".[mcp]"
 COPY alembic.ini ./
 COPY alembic ./alembic
 RUN useradd --system --no-create-home appuser
