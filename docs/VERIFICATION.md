@@ -996,3 +996,5 @@ GitHub Actions run 49376112248 (https://github.com/obywans/verbatix-investment-r
 - Install, ruff and OpenAPI smoke test: Ubuntu 22.04, 24.04, 26.04 and 24.04 arm64 success. Windows Server 2022 and 2025 success.
 - macOS 15 arm64: success. macOS 15 Intel: success. macOS 26 arm64: cancelled by GitHub, no runner took the job.
 - Windows 11 arm64 (earlier run on the same branch): install failed. pip reported `ResolutionImpossible` for `psycopg-binary`, which has no wheel for Windows on arm64. The job was removed from the matrix.
+
+Update (2026-12-14, 20:56): GitHub Actions run 49383785851 on branch `main` (https://github.com/obywans/verbatix-investment-risk/actions/runs/49383785851): macOS 15 arm64, macOS 26 arm64 and macOS 15 Intel all success. The earlier cancelled macOS arm64 jobs are now verified.
