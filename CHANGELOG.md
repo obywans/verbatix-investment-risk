@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.3 - 2026-12-15
+
+### Changed
+
+- The OpenAPI document said version 0.3.0. It now says 0.3.3, the same as `pyproject.toml`.
+- No other change. The code, the dependencies and the CI workflows do not change.
+
 ## 0.3.2 - 2026-12-14
 
 ### Changed

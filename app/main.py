@@ -52,7 +52,7 @@ DESCRIPTION = (
     "Investment risk analysis on real ESEF/IFRS filings and public macro data. Calculated values (ratios, score, scenarios) are kept apart from optional "
     "AI text, which is always labelled 'AI interpretation (not a calculation)'. Authenticate with POST /api/auth/login, then send the token as a Bearer header."
 )
-app = FastAPI(title="Verbatix Investment Risk Intelligence", version="0.3.0", description=DESCRIPTION, lifespan=lifespan)
+app = FastAPI(title="Verbatix Investment Risk Intelligence", version="0.3.3", description=DESCRIPTION, lifespan=lifespan)
 
 
 @app.middleware("http")
