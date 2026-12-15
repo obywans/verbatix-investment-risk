@@ -4,6 +4,26 @@ An investment-risk backend and web UI built on real public data. It ingests annu
 
 Nothing is simulated. Every demo figure in the UI, the reports and `docs/VERIFICATION.md` comes from a real filing or a real API response, stored with its source URL and retrieval date. Optional AI text is kept apart from calculated values and labelled "AI interpretation (not a calculation)".
 
+## In plain words
+
+<p align="center"><img src="docs/screenshots/03-scenario.png" alt="Verbatix Investment Risk: a stress scenario with base and stressed ratios" width="100%"></p>
+
+**What it does:** Shows how healthy a European company is. It reads the official annual accounts and economic data from the European Central Bank and the World Bank. It calculates 20 financial indicators and a risk score from 0 to 100. It tests 'what if' cases, for example lower sales or higher interest rates. It sends an alert when a number changes.
+
+**For whom:** Investors and financial analysts.
+
+**Can I use it?** No. It is a server program for professionals. Look at the pictures to see how it works.
+
+**En palabras sencillas (español):** Muestra la salud financiera de una empresa europea. Lee las cuentas anuales oficiales y datos económicos del Banco Central Europeo y del Banco Mundial. Calcula 20 indicadores financieros y una puntuación de riesgo de 0 a 100. Prueba casos «¿y si...?», por ejemplo menos ventas o tipos de interés más altos. Envía una alerta cuando cambia una cifra.
+
+**Para quién:** Inversores y analistas financieros.
+
+**¿Puedo usarlo?** No. Es un programa de servidor para profesionales. Mira las imágenes para ver cómo funciona.
+
+New to these words? A short glossary (repository, open source, plugin, Docker and more) is on https://obywans.github.io/
+
+¿No conoces estas palabras? Hay un glosario corto (repositorio, código abierto, plugin, Docker y más) en https://obywans.github.io/
+
 ## Architecture
 
 ```mermaid
