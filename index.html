@@ -32,27 +32,27 @@ a:focus-visible,.btn:focus-visible{outline:3px solid #ffbf47;outline-offset:2px}
 <p><strong>Can I use it?</strong> No. It is a server program for professionals. Look at the pictures to see how it works.</p>
 <p>New to these words? A short glossary (repository, open source, plugin, Docker and more) is on <a href="https://obywans.github.io/">https://obywans.github.io/</a></p>
 <h2 id="architecture">Architecture</h2>
-<div class="sourceCode" id="cb1"><pre class="sourceCode mermaid"><code class="sourceCode mermaid"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">flowchart</span> <span class="cn">LR</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">UI</span>[<span class="vs">Browser UI</span><span class="sc">&lt;br/&gt;</span><span class="vs">HTML + JS + Chart.js vendored</span>] <span class="pp">--&gt;</span><span class="vs">|JWT bearer|</span> <span class="dt">API</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">subgraph</span> <span class="dt">API</span>[<span class="vs">FastAPI app</span>]</span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>      <span class="dt">AUTH</span>[<span class="vs">Auth + roles</span><span class="sc">&lt;br/&gt;</span><span class="vs">admin / analyst / viewer</span>]</span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>      <span class="dt">ROUTES</span>[<span class="vs">REST routers</span>]</span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>      <span class="dt">ING</span>[<span class="vs">Ingestion</span><span class="sc">&lt;br/&gt;</span><span class="vs">xBRL-JSON parser, macro fetchers</span>]</span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>      <span class="dt">CALC</span>[<span class="vs">Analytics</span><span class="sc">&lt;br/&gt;</span><span class="vs">ratios, score, scenarios</span>]</span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>      <span class="dt">MON</span>[<span class="vs">Monitoring</span><span class="sc">&lt;br/&gt;</span><span class="vs">rules, alerts, scheduler, webhooks</span>]</span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>      <span class="dt">REP</span>[<span class="vs">Reports HTML / Markdown</span>]</span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>      <span class="dt">AI</span>[<span class="vs">Optional AI interpretation</span>]</span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    <span class="kw">end</span></span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    <span class="dt">ROUTES</span> <span class="pp">--&gt;</span> <span class="dt">ING</span> <span class="kw">&amp; </span><span class="dt">CALC</span> <span class="kw">&amp; </span><span class="dt">MON</span> <span class="kw">&amp; </span><span class="dt">REP</span> <span class="kw">&amp; </span><span class="dt">AI</span></span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    <span class="dt">ING</span> <span class="pp">--&gt;</span><span class="vs">|SQLAlchemy 2|</span> <span class="dt">PG</span>[(<span class="vs">PostgreSQL 16</span>)]</span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    <span class="dt">CALC</span> <span class="pp">--&gt;</span> <span class="dt">PG</span></span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    <span class="dt">MON</span> <span class="pp">--&gt;</span> <span class="dt">PG</span></span>
-<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    <span class="dt">ING</span> <span class="pp">--&gt;</span><span class="vs">|HTTPS|</span> <span class="dt">FX</span>[(<span class="vs">filings.xbrl.org</span><span class="sc">&lt;br/&gt;</span><span class="vs">ESEF / IFRS</span>)]</span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    <span class="dt">ING</span> <span class="pp">--&gt;</span><span class="vs">|HTTPS|</span> <span class="dt">ECB</span>[(<span class="vs">ECB Data Portal</span>)]</span>
-<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>    <span class="dt">ING</span> <span class="pp">--&gt;</span><span class="vs">|HTTPS|</span> <span class="dt">WB</span>[(<span class="vs">World Bank API</span>)]</span>
-<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>    <span class="dt">MON</span> <span class="pp">--&gt;</span><span class="vs">|POST JSON|</span> <span class="dt">HOOK</span>[(<span class="vs">Alert webhook</span>)]</span>
-<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>    <span class="dt">AI</span> <span class="pp">-.-&gt;</span><span class="vs">|only if configured|</span> <span class="dt">LLM</span>[(<span class="vs">Anthropic API or local Ollama</span>)]</span>
-<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>    <span class="dt">MIG</span>[<span class="vs">Alembic migrations</span>] <span class="pp">--&gt;</span> <span class="dt">PG</span></span></code></pre></div>
+<pre class="mermaid"><code>flowchart LR
+    UI[Browser UI&lt;br/&gt;HTML + JS + Chart.js vendored] --&gt;|JWT bearer| API
+    subgraph API[FastAPI app]
+      AUTH[Auth + roles&lt;br/&gt;admin / analyst / viewer]
+      ROUTES[REST routers]
+      ING[Ingestion&lt;br/&gt;xBRL-JSON parser, macro fetchers]
+      CALC[Analytics&lt;br/&gt;ratios, score, scenarios]
+      MON[Monitoring&lt;br/&gt;rules, alerts, scheduler, webhooks]
+      REP[Reports HTML / Markdown]
+      AI[Optional AI interpretation]
+    end
+    ROUTES --&gt; ING &amp; CALC &amp; MON &amp; REP &amp; AI
+    ING --&gt;|SQLAlchemy 2| PG[(PostgreSQL 16)]
+    CALC --&gt; PG
+    MON --&gt; PG
+    ING --&gt;|HTTPS| FX[(filings.xbrl.org&lt;br/&gt;ESEF / IFRS)]
+    ING --&gt;|HTTPS| ECB[(ECB Data Portal)]
+    ING --&gt;|HTTPS| WB[(World Bank API)]
+    MON --&gt;|POST JSON| HOOK[(Alert webhook)]
+    AI -.-&gt;|only if configured| LLM[(Anthropic API or local Ollama)]
+    MIG[Alembic migrations] --&gt; PG</code></pre>
 <h2 id="what-it-does">What it does</h2>
 <table>
 <thead>
@@ -273,6 +273,7 @@ a:focus-visible,.btn:focus-visible{outline:3px solid #ffbf47;outline-offset:2px}
 <h2 id="contact">Contact</h2>
 <p>Author: Hudisteanu Marius</p>
 <p>Contact: through GitHub issues</p>
+
 </article></div></main>
 <footer>Licence: MIT License. Source and issues: <a href="https://github.com/obywans/verbatix-investment-risk">github.com/obywans/verbatix-investment-risk</a>. Published by <a href="https://github.com/obywans">obywans</a>.</footer>
 </body></html>
