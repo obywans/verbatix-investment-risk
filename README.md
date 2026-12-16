@@ -14,15 +14,7 @@ Nothing is simulated. Every demo figure in the UI, the reports and `docs/VERIFIC
 
 **Can I use it?** No. It is a server program for professionals. Look at the pictures to see how it works.
 
-**En palabras sencillas (español):** Muestra la salud financiera de una empresa europea. Lee las cuentas anuales oficiales y datos económicos del Banco Central Europeo y del Banco Mundial. Calcula 20 indicadores financieros y una puntuación de riesgo de 0 a 100. Prueba casos «¿y si...?», por ejemplo menos ventas o tipos de interés más altos. Envía una alerta cuando cambia una cifra.
-
-**Para quién:** Inversores y analistas financieros.
-
-**¿Puedo usarlo?** No. Es un programa de servidor para profesionales. Mira las imágenes para ver cómo funciona.
-
 New to these words? A short glossary (repository, open source, plugin, Docker and more) is on https://obywans.github.io/
-
-¿No conoces estas palabras? Hay un glosario corto (repositorio, código abierto, plugin, Docker y más) en https://obywans.github.io/
 
 ## Architecture
 
