@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Verbatix Investment Risk | obywans</title>
+<meta name="description" content="Investment risk intelligence: financial statement ratios, documented risk scoring, scenario analysis, configurable alerts and evidence-backed reports from public ECB, World Bank and ESEF data.">
+<meta property="og:title" content="Verbatix Investment Risk"><meta property="og:description" content="Investment risk intelligence: financial statement ratios, documented risk scoring, scenario analysis, configurable alerts and evidence-backed reports from public ECB, World Bank and ESEF data.">
+<style>
+:root{--bg:#f7f8fa;--card:#fff;--ink:#1d2733;--mut:#5b6b7b;--acc:#1f6feb;--line:#dde3ea;--code:#eef1f5}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1621;--card:#16212e;--ink:#e6edf3;--mut:#9fb0c0;--acc:#58a6ff;--line:#26384a;--code:#0b121b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+a{color:var(--acc)}header{background:linear-gradient(135deg,#0f2b46,#1f4e79);color:#fff;padding:56px 20px 44px}
+.wrap{max-width:860px;margin:0 auto}h1.t{margin:0 0 8px;font-size:2.2rem}.tag{margin:0 0 22px;font-size:1.1rem;opacity:.9}
+.btn{display:inline-block;margin:0 10px 10px 0;padding:10px 18px;border-radius:6px;background:#fff;color:#0f2b46;text-decoration:none;font-weight:600}
+.btn.alt{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.6)}
+main{padding:28px 20px 40px}article{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 28px 24px}
+article img{max-width:100%;height:auto}pre,code{background:var(--code);border-radius:4px}code{padding:2px 5px;font-size:.92em}pre{padding:14px;overflow:auto}pre code{padding:0}
+table{border-collapse:collapse;display:block;overflow:auto;max-width:100%}th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+h2,h3{margin-top:1.8em}blockquote{margin:1em 0;padding:.2em 1em;border-left:4px solid var(--acc);color:var(--mut)}
+footer{max-width:860px;margin:0 auto;padding:0 20px 40px;color:var(--mut);font-size:.9rem}
+a:focus-visible,.btn:focus-visible{outline:3px solid #ffbf47;outline-offset:2px}
+</style></head><body>
+<header><div class="wrap"><h1 class="t">Verbatix Investment Risk</h1><p class="tag">Investment risk intelligence: financial statement ratios, documented risk scoring, scenario analysis, configurable alerts and evidence-backed reports from public ECB, World Bank and ESEF data.</p>
+<a class="btn" href="https://github.com/obywans/verbatix-investment-risk">View on GitHub</a><a class="btn alt" href="https://github.com/obywans/verbatix-investment-risk/releases/latest">Latest release</a><a class="btn alt" href="https://obywans.github.io/">All projects</a></div></header>
+<main><div class="wrap"><article>
+
+<p>An investment-risk backend and web UI built on real public data. It ingests annual IFRS statements of European issuers (ESEF filings) and macro series (ECB, World Bank), calculates ratios with documented formulas, issues an explainable risk score, runs stress scenarios, monitors changes with alerts and writes evidence-based reports.</p>
+<p>Nothing is simulated. Every demo figure in the UI, the reports and <code>docs/VERIFICATION.md</code> comes from a real filing or a real API response, stored with its source URL and retrieval date. Optional AI text is kept apart from calculated values and labelled "AI interpretation (not a calculation)".</p>
+<h2 id="in-plain-words">In plain words</h2>
+<p align="center"><img src="https://raw.githubusercontent.com/obywans/verbatix-investment-risk/main/docs/screenshots/03-scenario.png" alt="Verbatix Investment Risk: a stress scenario with base and stressed ratios" width="100%"></p>
+
+<p><strong>What it does:</strong> Shows how healthy a European company is. It reads the official annual accounts and economic data from the European Central Bank and the World Bank. It calculates 20 financial indicators and a risk score from 0 to 100. It tests 'what if' cases, for example lower sales or higher interest rates. It sends an alert when a number changes.</p>
+<p><strong>For whom:</strong> Investors and financial analysts.</p>
+<p><strong>Can I use it?</strong> No. It is a server program for professionals. Look at the pictures to see how it works.</p>
+<p>New to these words? A short glossary (repository, open source, plugin, Docker and more) is on <a href="https://obywans.github.io/">https://obywans.github.io/</a></p>
+<h2 id="architecture">Architecture</h2>
+<div class="sourceCode" id="cb1"><pre class="sourceCode mermaid"><code class="sourceCode mermaid"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">flowchart</span> <span class="cn">LR</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">UI</span>[<span class="vs">Browser UI</span><span class="sc">&lt;br/&gt;</span><span class="vs">HTML + JS + Chart.js vendored</span>] <span class="pp">--&gt;</span><span class="vs">|JWT bearer|</span> <span class="dt">API</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">subgraph</span> <span class="dt">API</span>[<span class="vs">FastAPI app</span>]</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>      <span class="dt">AUTH</span>[<span class="vs">Auth + roles</span><span class="sc">&lt;br/&gt;</span><span class="vs">admin / analyst / viewer</span>]</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>      <span class="dt">ROUTES</span>[<span class="vs">REST routers</span>]</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>      <span class="dt">ING</span>[<span class="vs">Ingestion</span><span class="sc">&lt;br/&gt;</span><span class="vs">xBRL-JSON parser, macro fetchers</span>]</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>      <span class="dt">CALC</span>[<span class="vs">Analytics</span><span class="sc">&lt;br/&gt;</span><span class="vs">ratios, score, scenarios</span>]</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>      <span class="dt">MON</span>[<span class="vs">Monitoring</span><span class="sc">&lt;br/&gt;</span><span class="vs">rules, alerts, scheduler, webhooks</span>]</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>      <span class="dt">REP</span>[<span class="vs">Reports HTML / Markdown</span>]</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>      <span class="dt">AI</span>[<span class="vs">Optional AI interpretation</span>]</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    <span class="kw">end</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    <span class="dt">ROUTES</span> <span class="pp">--&gt;</span> <span class="dt">ING</span> <span class="kw">&amp; </span><span class="dt">CALC</span> <span class="kw">&amp; </span><span class="dt">MON</span> <span class="kw">&amp; </span><span class="dt">REP</span> <span class="kw">&amp; </span><span class="dt">AI</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    <span class="dt">ING</span> <span class="pp">--&gt;</span><span class="vs">|SQLAlchemy 2|</span> <span class="dt">PG</span>[(<span class="vs">PostgreSQL 16</span>)]</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    <span class="dt">CALC</span> <span class="pp">--&gt;</span> <span class="dt">PG</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    <span class="dt">MON</span> <span class="pp">--&gt;</span> <span class="dt">PG</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    <span class="dt">ING</span> <span class="pp">--&gt;</span><span class="vs">|HTTPS|</span> <span class="dt">FX</span>[(<span class="vs">filings.xbrl.org</span><span class="sc">&lt;br/&gt;</span><span class="vs">ESEF / IFRS</span>)]</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    <span class="dt">ING</span> <span class="pp">--&gt;</span><span class="vs">|HTTPS|</span> <span class="dt">ECB</span>[(<span class="vs">ECB Data Portal</span>)]</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>    <span class="dt">ING</span> <span class="pp">--&gt;</span><span class="vs">|HTTPS|</span> <span class="dt">WB</span>[(<span class="vs">World Bank API</span>)]</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>    <span class="dt">MON</span> <span class="pp">--&gt;</span><span class="vs">|POST JSON|</span> <span class="dt">HOOK</span>[(<span class="vs">Alert webhook</span>)]</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>    <span class="dt">AI</span> <span class="pp">-.-&gt;</span><span class="vs">|only if configured|</span> <span class="dt">LLM</span>[(<span class="vs">Anthropic API or local Ollama</span>)]</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>    <span class="dt">MIG</span>[<span class="vs">Alembic migrations</span>] <span class="pp">--&gt;</span> <span class="dt">PG</span></span></code></pre></div>
+<h2 id="what-it-does">What it does</h2>
+<table>
+<thead>
+<tr>
+<th>Capability</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ingest annual statements by LEI, with provenance (file URL, SHA-256, retrieval time, period)</td>
+<td><code>POST /api/ingest/company</code></td>
+</tr>
+<tr>
+<td>Ingest ECB and World Bank series, history kept in PostgreSQL</td>
+<td><code>POST /api/ingest/macro</code>, <code>GET /api/macro/series</code></td>
+</tr>
+<tr>
+<td>20 ratios, including Altman Z', from documented formulas</td>
+<td><code>GET /api/companies/{id}/analysis</code>, <a href="https://github.com/obywans/verbatix-investment-risk/blob/main/docs/METHODOLOGY.md">docs/METHODOLOGY.md</a></td>
+</tr>
+<tr>
+<td>Risk score 0-100 with weights, sub-scores, missing data and confidence</td>
+<td>same endpoint</td>
+</tr>
+<tr>
+<td>History of ratios and score per filing</td>
+<td><code>GET /api/companies/{id}/history</code></td>
+</tr>
+<tr>
+<td>Scenarios: revenue shock, rate shock, FX exposure</td>
+<td><code>POST /api/companies/{id}/scenarios</code></td>
+</tr>
+<tr>
+<td>Alert rules (threshold, change), scheduled and manual evaluation, alert lifecycle, webhook delivery</td>
+<td><code>/api/alert-rules</code>, <code>/api/alerts</code>, <code>/api/evaluations</code></td>
+</tr>
+<tr>
+<td>Evidence-based report (every figure with concept, period, filing, source URL, retrieval date)</td>
+<td><code>GET /api/companies/{id}/report?format=html|markdown</code></td>
+</tr>
+<tr>
+<td>Project cash-flow model: upload the cash-flow lines of one project (CSV or JSON), get NPV, IRR, payback and scenarios. A calculation, no AI</td>
+<td><code>/api/projects</code> (see below), <a href="https://github.com/obywans/verbatix-investment-risk/blob/main/docs/METHODOLOGY.md">docs/METHODOLOGY.md</a> section 9</td>
+</tr>
+<tr>
+<td>Optional AI interpretation, off unless configured</td>
+<td><code>GET /api/ai/status</code>, <code>POST /api/companies/{id}/ai-summary</code></td>
+</tr>
+</tbody>
+</table>
+<p>Project cash-flow model API: <code>POST /api/projects</code> (create, lines as JSON), <code>POST /api/projects/{id}/lines/csv</code> (body = CSV text with columns <code>period,category,label,amount</code>, replaces the lines), <code>GET /api/projects</code>, <code>GET /api/projects/{id}</code>, <code>POST /api/projects/{id}/evaluate</code> (body = <code>revenue_pct</code>, <code>operating_cost_pct</code>, <code>capex_pct</code>, <code>discount_rate</code>; returns base and scenario), <code>DELETE /api/projects/{id}</code>. <code>viewer</code> reads and evaluates. <code>analyst</code> and <code>admin</code> create, upload and delete.</p>
+<p>Roles: <code>viewer</code> reads. <code>analyst</code> ingests, runs scenarios, manages rules and alerts. <code>admin</code> also manages users, deletes data and sets webhook URLs. Errors follow HTTP: 401 no or bad token, 403 wrong role, 404 unknown id, 409 conflict (duplicate user, invalid alert transition), 422 validation, 502 data source failure.</p>
+<h2 id="data-sources">Data sources</h2>
+<table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Used for</th>
+<th>Licence or terms</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://filings.xbrl.org">filings.xbrl.org</a> (XBRL International)</td>
+<td>ESEF annual reports of EU/EEA/UK issuers, xBRL-JSON</td>
+<td>No licence statement on the site; public regulatory filings. See <a href="https://github.com/obywans/verbatix-investment-risk/blob/main/docs/METHODOLOGY.md">methodology</a></td>
+</tr>
+<tr>
+<td><a href="https://data-api.ecb.europa.eu">ECB Data Portal</a></td>
+<td>EUR exchange rates, ECB rates, Euribor, euro-area HICP</td>
+<td>Free use with the ECB cited as source</td>
+</tr>
+<tr>
+<td><a href="https://api.worldbank.org/v2">World Bank Indicators API</a></td>
+<td>inflation and GDP growth for ES, SE, FR, GB, CN, IN, ZA, NG</td>
+<td>CC BY 4.0</td>
+</tr>
+</tbody>
+</table>
+<p>Companies come from ESEF filers only. Asia and Africa are covered by macro data only. No US source is used. Companies House (UK) is not integrated.</p>
+<h2 id="install-and-run">Install and run</h2>
+<p>Requirements: Docker, or Python 3.12 and PostgreSQL 16.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> .env.example .env     <span class="co"># edit every value; generate SECRET_KEY with: openssl rand -hex 32</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> compose up <span class="at">-d</span> <span class="at">--build</span> <span class="at">--wait</span></span></code></pre></div>
+<p>The UI and the OpenAPI docs are at http://localhost:8010/ and http://localhost:8010/docs. The first admin comes from <code>BOOTSTRAP_ADMIN_EMAIL</code> and <code>BOOTSTRAP_ADMIN_PASSWORD</code> (12+ characters) when the users table is empty. Then sign in, ingest an LEI (for example <code>549300EEJH4FEPDBBR25</code>, Telefonica) and click "Ingest preset series" on the Macro tab. A filing download is 10-25 MB per year and takes one to two minutes per company.</p>
+<p>Without Docker:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3.12</span> <span class="at">-m</span> venv .venv <span class="kw">&amp;&amp;</span> <span class="bu">source</span> .venv/bin/activate</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install <span class="at">-e</span> <span class="st">&quot;.[dev]&quot;</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">DATABASE_URL</span><span class="op">=</span>postgresql+psycopg://user:pass@localhost:5432/vir <span class="va">SECRET_KEY</span><span class="op">=</span><span class="va">$(</span><span class="ex">openssl</span> rand <span class="at">-hex</span> 32<span class="va">)</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="ex">alembic</span> upgrade head <span class="kw">&amp;&amp;</span> <span class="ex">uvicorn</span> app.main:app</span></code></pre></div>
+<h2 id="run-on-windows-macos-and-linux">Run on Windows, macOS and Linux</h2>
+<p>The API runs on Docker (Windows, macOS, Linux; images for <code>linux/amd64</code> and <code>linux/arm64</code>) or from source on Python 3.12 and PostgreSQL 16. Docker Desktop on Windows and macOS runs the Linux image. Use Docker Desktop or Docker Engine with the Compose plugin.</p>
+<p>Copy the settings file, then edit every value. Generate <code>SECRET_KEY</code> with <code>python -c "import secrets; print(secrets.token_hex(32))"</code> on any system.</p>
+<p>bash (macOS, Linux, Git Bash, WSL):</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> .env.example .env</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> compose up <span class="at">-d</span> <span class="at">--build</span> <span class="at">--wait</span></span></code></pre></div>
+<p>PowerShell (Windows):</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Copy-Item</span> <span class="op">.</span><span class="fu">env</span><span class="op">.</span><span class="fu">example</span> <span class="op">.</span><span class="fu">env</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>docker compose up <span class="op">-</span>d <span class="op">--</span>build <span class="op">--</span>wait</span></code></pre></div>
+<p>Use the published image instead of a local build. The image comes from GitHub Container Registry after a release tag is pushed. Set <code>VERBATIX_IMAGE_TAG</code> to pin a version (default <code>latest</code>):</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> compose <span class="at">-f</span> docker-compose.image.yml up <span class="at">-d</span> <span class="at">--wait</span></span></code></pre></div>
+<p>From source, with a PostgreSQL 16 server that you run yourself:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3.12</span> <span class="at">-m</span> venv .venv <span class="kw">&amp;&amp;</span> <span class="bu">source</span> .venv/bin/activate</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install <span class="at">-e</span> <span class="st">&quot;.[dev]&quot;</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">DATABASE_URL</span><span class="op">=</span>postgresql+psycopg://user:pass@localhost:5432/vir <span class="va">SECRET_KEY</span><span class="op">=</span><span class="va">$(</span><span class="ex">python</span> <span class="at">-c</span> <span class="st">&quot;import secrets; print(secrets.token_hex(32))&quot;</span><span class="va">)</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="ex">alembic</span> upgrade head <span class="kw">&amp;&amp;</span> <span class="ex">uvicorn</span> app.main:app</span></code></pre></div>
+<div class="sourceCode" id="cb8"><pre class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>py <span class="op">-</span><span class="dv">3.12</span> <span class="op">-</span>m venv <span class="op">.</span><span class="fu">venv</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="op">.</span><span class="fu">venv</span>\Scripts\Activate<span class="op">.</span><span class="fu">ps1</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>pip install <span class="op">-</span>e <span class="st">&quot;.[dev]&quot;</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="va">$env</span><span class="op">:</span><span class="va">DATABASE_URL</span> <span class="op">=</span> <span class="st">&quot;postgresql+psycopg://user:pass@localhost:5432/vir&quot;</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="va">$env</span><span class="op">:</span><span class="va">SECRET_KEY</span> <span class="op">=</span> python <span class="op">-</span>c <span class="st">&quot;import secrets; print(secrets.token_hex(32))&quot;</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>alembic upgrade head</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>uvicorn app<span class="op">.</span><span class="fu">main</span><span class="op">:</span>app</span></code></pre></div>
+<p>The CI runs lint and a database-free smoke test on Ubuntu (22.04, 24.04, 26.04, and 24.04 on arm64), Windows Server (2022, 2025) and macOS 15 on Intel. A separate workflow (<code>.github/workflows/macos-arm-weekly.yml</code>) runs the same check on macOS 15 on arm64 once a week. See <code>.github/workflows/ci.yml</code>. The full test suite runs with PostgreSQL on Ubuntu 24.04 (x86_64 and arm64).</p>
+<h3 id="verified-platforms">Verified platforms</h3>
+<p>Checked on 2026-12-14 for version 0.3.2. The CI results come from GitHub Actions on every push.</p>
+<table>
+<thead>
+<tr>
+<th>Platform</th>
+<th>What was checked</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ubuntu 24.04 on x86_64 and on arm64 (GitHub Actions)</td>
+<td>Install, ruff, OpenAPI smoke test, full test suite on PostgreSQL</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>Ubuntu 22.04 and 26.04 (GitHub Actions)</td>
+<td>Install, ruff, OpenAPI smoke test, no database</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>Windows Server 2022 and 2025 (GitHub Actions)</td>
+<td>Install, ruff, OpenAPI smoke test, no database</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>macOS 15 and 26 on arm64, macOS 15 on Intel (GitHub Actions; macOS 15 on arm64 runs weekly, macOS 26 was checked on 2026-12-14 only)</td>
+<td>Install, ruff, OpenAPI smoke test, no database</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>macOS arm64 (local)</td>
+<td>Full test suite, Docker Compose stack, MCP server over stdio</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>Docker image, linux/amd64 and linux/arm64</td>
+<td>Built and published to ghcr.io by CI. The manifest was read without a login.</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>Docker image, linux/amd64, run on an x86_64 Ubuntu 26.04 host</td>
+<td>Pulled from ghcr.io and started with docker-compose.image.yml: health, OpenAPI version, login, wrong password, protected route with and without token, MCP SDK import</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>Windows 11 Pro (native, Intel N100 mini PC, no Docker)</td>
+<td>Python 3.12.10 and PostgreSQL 16.11: install, ruff, full test suite (52 passed), migration, <code>uvicorn</code>, health, OpenAPI, login, wrong password, protected route with and without token</td>
+<td>Pass</td>
+</tr>
+</tbody>
+</table>
+<p>Not verified:</p>
+<ul>
+<li>Windows 11 on arm64. <code>psycopg[binary]</code> has no wheel for Windows on arm64, so the install fails. It is not in CI.</li>
+<li>Docker Desktop on Windows. The mini PC used for the native run has virtualization disabled in its firmware.</li>
+<li>The full test suite on the Windows and macOS runners of GitHub Actions. It ran natively on Windows (see the table), not in CI.</li>
+<li>The MCP server with any client other than the official MCP SDK client.</li>
+</ul>
+<h2 id="ai-platforms">AI platforms</h2>
+<p>Two routes exist. Details, tool list and limits are in <a href="https://github.com/obywans/verbatix-investment-risk/blob/main/docs/AI_PLATFORMS.md">docs/AI_PLATFORMS.md</a>.</p>
+<p>OpenAPI route: import <code>http://localhost:8010/openapi.json</code> as an HTTP tool or action. Use Bearer authentication with the token from <code>POST /api/auth/login</code>.</p>
+<p>MCP route (stdio): install the extra, then add the server to an MCP client.</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install <span class="at">-e</span> <span class="st">&quot;.[mcp]&quot;</span></span></code></pre></div>
+<div class="sourceCode" id="cb10"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;mcpServers&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;verbatix-risk&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;command&quot;</span><span class="fu">:</span> <span class="st">&quot;/path/to/.venv/bin/verbatix-risk-mcp&quot;</span><span class="fu">,</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;args&quot;</span><span class="fu">:</span> <span class="ot">[]</span><span class="fu">,</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;env&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>        <span class="dt">&quot;VERBATIX_API_URL&quot;</span><span class="fu">:</span> <span class="st">&quot;http://localhost:8010&quot;</span><span class="fu">,</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>        <span class="dt">&quot;VERBATIX_API_EMAIL&quot;</span><span class="fu">:</span> <span class="st">&quot;(contact through GitHub issues)&quot;</span><span class="fu">,</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>        <span class="dt">&quot;VERBATIX_API_PASSWORD&quot;</span><span class="fu">:</span> <span class="st">&quot;your-password&quot;</span></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>      <span class="fu">}</span></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>    <span class="fu">}</span></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">}</span></span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<p>Use <code>VERBATIX_API_TOKEN</code> instead of email and password if you prefer a token. The server has ten tools: <code>list_companies</code>, <code>ingest_company</code>, <code>get_company_analysis</code>, <code>get_company_history</code>, <code>run_scenario</code>, <code>get_report</code>, <code>list_alerts</code>, <code>list_alert_rules</code>, <code>macro_series</code>, <code>ai_status</code>. <code>ingest_company</code> makes a real download and is slow. Every output labels calculated values apart from AI text.</p>
+<h2 id="configuration">Configuration</h2>
+<p>See <code>.env.example</code>. Main switches: <code>EVALUATION_INTERVAL_SECONDS</code> (scheduled evaluation, 0 = off), <code>ALERT_WEBHOOK_URL</code> (default webhook), <code>ANTHROPIC_API_KEY</code> + <code>ANTHROPIC_MODEL</code> or <code>OLLAMA_URL</code> + <code>OLLAMA_MODEL</code> (AI interpretation; empty = disabled). Logs are JSON lines on stdout.</p>
+<h2 id="tests">Tests</h2>
+<div class="sourceCode" id="cb11"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> run <span class="at">-d</span> <span class="at">--name</span> vir-testdb <span class="at">-e</span> POSTGRES_USER=test <span class="at">-e</span> POSTGRES_PASSWORD=test <span class="at">-e</span> POSTGRES_DB=vir_test <span class="at">-p</span> 5434:5432 postgres:16</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">DATABASE_URL</span><span class="op">=</span>postgresql+psycopg://test:test@localhost:5434/vir_test <span class="va">SECRET_KEY</span><span class="op">=</span>test-secret-key-for-pytest-only-0123456789abcdef</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="ex">pytest</span> <span class="at">-q</span>              <span class="co"># offline: real recorded responses in tests/fixtures</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="ex">pytest</span> <span class="at">-m</span> live         <span class="co"># real calls to the public sources</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="ex">ruff</span> check .</span></code></pre></div>
+<p>The offline fixtures are real responses. The xBRL-JSON files are trimmed to the facts the parser uses. <code>tools/record_fixtures.py</code> records them again and <code>tests/fixtures/MANIFEST.json</code> keeps the original sizes and SHA-256 hashes. <code>tools/hand_check.py</code> compares stored values and ratios with the filing's own iXBRL report. <code>tools/ui_screenshots.py</code> drives the UI with Playwright.</p>
+<h2 id="verification">Verification</h2>
+<p><code>docs/VERIFICATION.md</code> holds the real command outputs: migrations, clean Docker start, real ingestion, hand-checked ratios, permission and error tests, scheduled alert evaluation, webhook delivery, UI screenshots, and what could not be verified.</p>
+<h2 id="security">Security</h2>
+<ul>
+<li>Passwords are hashed with bcrypt. Tokens are JWT with an expiry. Roles are checked on the server for every route.</li>
+<li>The MCP server holds the token in memory only. It never prints the token or the password.</li>
+<li>The MCP server exposes no approval step, no delete operation, no user management and no webhook change. An AI client cannot approve, close or delete anything through it.</li>
+<li>The MCP server cannot do more than its API account. Use a <code>viewer</code> account for read-only use.</li>
+<li>Do not give an AI platform an <code>admin</code> token.</li>
+</ul>
+<h2 id="limits">Limits</h2>
+<p>Annual data only. Thresholds and weights are analyst conventions, not calibrated on default data. Scenarios are first-order. The AI feature is verified with a local Ollama model only; the Anthropic path is not verified against the live API, and small local models write text that can contradict the calculated figures. See <a href="https://github.com/obywans/verbatix-investment-risk/blob/main/docs/METHODOLOGY.md">docs/METHODOLOGY.md</a> section 8. The MCP server uses stdio only: there is no hosted or HTTP endpoint. It was tested with the official MCP SDK client only, not with commercial AI clients. <code>ingest_company</code> can take minutes, and some clients stop a tool call after a shorter time. The multi-arch image workflow and the Windows and macOS CI jobs run on GitHub after you push a tag or a commit; they were not run locally. This tool supports analysis. It is not investment advice.</p>
+<h2 id="licence">Licence</h2>
+<p>MIT, see <a href="https://github.com/obywans/verbatix-investment-risk/blob/main/LICENSE">LICENSE</a>. Chart.js 4.6.3 is vendored under its MIT licence (<code>app/static/vendor/LICENSE-chartjs.md</code>).</p>
+<h2 id="contact">Contact</h2>
+<p>Author: Hudisteanu Marius</p>
+<p>(contact through GitHub issues)</p>
+</article></div></main>
+<footer>Licence: MIT License. Source and issues: <a href="https://github.com/obywans/verbatix-investment-risk">github.com/obywans/verbatix-investment-risk</a>. Published by <a href="https://github.com/obywans">obywans</a>.</footer>
+</body></html>
