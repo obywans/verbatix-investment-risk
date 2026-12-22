@@ -140,7 +140,7 @@ The CI runs lint and a database-free smoke test on Ubuntu (22.04, 24.04, 26.04, 
 
 ### Verified platforms
 
-Checked on 2026-12-14 for version 0.3.2. The CI results come from GitHub Actions on every push.
+Rows marked "GitHub Actions" were checked on 2026-12-22 with version 0.4.0. The other rows were checked on 2026-12-14 with version 0.3.2. CI runs on every push.
 
 | Platform | What was checked | Result |
 |---|---|---|
