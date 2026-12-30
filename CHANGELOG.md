@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.2 - 2026-12-30
+
+### Changed
+- The Docker image is rebuilt with the current dependencies, among them FastAPI 0.170.4, MCP SDK 2.4.1 and psycopg 3.3.11. The application code does not change, except for the version number.
+
 ## 0.4.1 - 2026-12-22
 
 ### Fixed
