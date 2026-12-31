@@ -2,9 +2,11 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Verbatix Investment Risk | obywans</title>
 <meta name="description" content="Investment risk intelligence: financial statement ratios, documented risk scoring, scenario analysis, configurable alerts and evidence-backed reports from public ECB, World Bank and ESEF data.">
+<link rel="canonical" href="https://obywans.github.io/verbatix-investment-risk/"><link rel="icon" href="https://obywans.github.io/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website"><meta property="og:url" content="https://obywans.github.io/verbatix-investment-risk/"><meta property="og:image" content="https://obywans.github.io/img/verbatix-investment-risk.jpg">
 <meta property="og:title" content="Verbatix Investment Risk"><meta property="og:description" content="Investment risk intelligence: financial statement ratios, documented risk scoring, scenario analysis, configurable alerts and evidence-backed reports from public ECB, World Bank and ESEF data.">
 <style>
-:root{--bg:#f7f8fa;--card:#fff;--ink:#1d2733;--mut:#5b6b7b;--acc:#1f6feb;--line:#dde3ea;--code:#eef1f5}
+:root{--bg:#f7f8fa;--card:#fff;--ink:#1d2733;--mut:#5b6b7b;--acc:#1a5fd0;--line:#dde3ea;--code:#eef1f5}
 @media(prefers-color-scheme:dark){:root{--bg:#0e1621;--card:#16212e;--ink:#e6edf3;--mut:#9fb0c0;--acc:#58a6ff;--line:#26384a;--code:#0b121b}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);
 font:16px/1.65 system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
@@ -13,12 +15,12 @@ a{color:var(--acc)}header{background:linear-gradient(135deg,#0f2b46,#1f4e79);col
 .btn{display:inline-block;margin:0 10px 10px 0;padding:10px 18px;border-radius:6px;background:#fff;color:#0f2b46;text-decoration:none;font-weight:600}
 .btn.alt{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.6)}
 main{padding:28px 20px 40px}article{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 28px 24px}
-article img{max-width:100%;height:auto}pre,code{background:var(--code);border-radius:4px}
+article{overflow-wrap:anywhere}pre,table{overflow-wrap:normal}article img{max-width:100%;height:auto}pre,code{background:var(--code);border-radius:4px}
 code{padding:2px 5px;font-size:.92em}pre{padding:14px;overflow:auto}pre code{padding:0}
-table{border-collapse:collapse;display:block;overflow:auto;max-width:100%}th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+.scroll{overflow:auto;max-width:100%;margin:1em 0}table{border-collapse:collapse}th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
 h2,h3{margin-top:1.8em}blockquote{margin:1em 0;padding:.2em 1em;border-left:4px solid var(--acc);color:var(--mut)}
 footer{max-width:860px;margin:0 auto;padding:0 20px 40px;color:var(--mut);font-size:.9rem}
-a:focus-visible,.btn:focus-visible{outline:3px solid #ffbf47;outline-offset:2px}
+a:focus-visible,pre:focus-visible,.scroll:focus-visible{outline:3px solid #ffbf47;outline-offset:2px}
 </style></head><body>
 <header><div class="wrap"><h1 class="t">Verbatix Investment Risk</h1><p class="tag">Investment risk intelligence: financial statement ratios, documented risk scoring, scenario analysis, configurable alerts and evidence-backed reports from public ECB, World Bank and ESEF data.</p>
 <a class="btn" href="https://github.com/obywans/verbatix-investment-risk">View on GitHub</a><a class="btn alt" href="https://github.com/obywans/verbatix-investment-risk/releases/latest">Latest release</a>
@@ -35,29 +37,9 @@ a:focus-visible,.btn:focus-visible{outline:3px solid #ffbf47;outline-offset:2px}
 <p><strong>Can I use it?</strong> No. It is a server program for professionals. Look at the pictures to see how it works.</p>
 <p>New to these words? A short glossary (repository, open source, plugin, Docker and more) is on <a href="https://obywans.github.io/">https://obywans.github.io/</a></p>
 <h2 id="architecture">Architecture</h2>
-<pre class="mermaid"><code>flowchart LR
-    UI[Browser UI&lt;br/&gt;HTML + JS + Chart.js vendored] --&gt;|JWT bearer| API
-    subgraph API[FastAPI app]
-      AUTH[Auth + roles&lt;br/&gt;admin / analyst / viewer]
-      ROUTES[REST routers]
-      ING[Ingestion&lt;br/&gt;xBRL-JSON parser, macro fetchers]
-      CALC[Analytics&lt;br/&gt;ratios, score, scenarios]
-      MON[Monitoring&lt;br/&gt;rules, alerts, scheduler, webhooks]
-      REP[Reports HTML / Markdown]
-      AI[Optional AI interpretation]
-    end
-    ROUTES --&gt; ING &amp; CALC &amp; MON &amp; REP &amp; AI
-    ING --&gt;|SQLAlchemy 2| PG[(PostgreSQL 16)]
-    CALC --&gt; PG
-    MON --&gt; PG
-    ING --&gt;|HTTPS| FX[(filings.xbrl.org&lt;br/&gt;ESEF / IFRS)]
-    ING --&gt;|HTTPS| ECB[(ECB Data Portal)]
-    ING --&gt;|HTTPS| WB[(World Bank API)]
-    MON --&gt;|POST JSON| HOOK[(Alert webhook)]
-    AI -.-&gt;|only if configured| LLM[(Anthropic API or local Ollama)]
-    MIG[Alembic migrations] --&gt; PG</code></pre>
+<p><a href="https://github.com/obywans/verbatix-investment-risk#readme">See the diagram on GitHub</a></p>
 <h2 id="what-it-does">What it does</h2>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
 <th>Capability</th>
@@ -106,11 +88,11 @@ a:focus-visible,.btn:focus-visible{outline:3px solid #ffbf47;outline-offset:2px}
 <td><code>GET /api/ai/status</code>, <code>POST /api/companies/{id}/ai-summary</code></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Project cash-flow model API: <code>POST /api/projects</code> (create, lines as JSON), <code>POST /api/projects/{id}/lines/csv</code> (body = CSV text with columns <code>period,category,label,amount</code>, replaces the lines), <code>GET /api/projects</code>, <code>GET /api/projects/{id}</code>, <code>POST /api/projects/{id}/evaluate</code> (body = <code>revenue_pct</code>, <code>operating_cost_pct</code>, <code>capex_pct</code>, <code>discount_rate</code>; returns base and scenario), <code>DELETE /api/projects/{id}</code>. <code>viewer</code> reads and evaluates. <code>analyst</code> and <code>admin</code> create, upload and delete.</p>
 <p>Roles: <code>viewer</code> reads. <code>analyst</code> ingests, runs scenarios, manages rules and alerts. <code>admin</code> also manages users, deletes data and sets webhook URLs. Errors follow HTTP: 401 no or bad token, 403 wrong role, 404 unknown id, 409 conflict (duplicate user, invalid alert transition), 422 validation, 502 data source failure.</p>
 <h2 id="data-sources">Data sources</h2>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
 <th>Source</th>
@@ -135,7 +117,7 @@ a:focus-visible,.btn:focus-visible{outline:3px solid #ffbf47;outline-offset:2px}
 <td>CC BY 4.0</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Companies come from ESEF filers only. Asia and Africa are covered by macro data only. No US source is used. Companies House (UK) is not integrated.</p>
 <h2 id="install-and-run">Install and run</h2>
 <p>Requirements: Docker, or Python 3.12 and PostgreSQL 16.</p>
@@ -173,7 +155,7 @@ a:focus-visible,.btn:focus-visible{outline:3px solid #ffbf47;outline-offset:2px}
 <p>The CI runs lint and a database-free smoke test on Ubuntu (22.04, 24.04, 26.04, and 24.04 on arm64), Windows Server (2022, 2025) and macOS 15 on Intel. A separate workflow (<code>.github/workflows/macos-arm-weekly.yml</code>) runs the same check on macOS 15 on arm64 once a week. See <code>.github/workflows/ci.yml</code>. The full test suite runs with PostgreSQL on Ubuntu 24.04 (x86_64 and arm64).</p>
 <h3 id="verified-platforms">Verified platforms</h3>
 <p>Rows marked "GitHub Actions" were checked on 2026-12-22 with version 0.4.0. The other rows were checked on 2026-12-14 with version 0.3.2. CI runs on every push.</p>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
 <th>Platform</th>
@@ -223,7 +205,7 @@ a:focus-visible,.btn:focus-visible{outline:3px solid #ffbf47;outline-offset:2px}
 <td>Pass</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Not verified:</p>
 <ul>
 <li>Windows 11 on arm64. <code>psycopg[binary]</code> has no wheel for Windows on arm64, so the install fails. It is not in CI.</li>
@@ -281,4 +263,7 @@ a:focus-visible,.btn:focus-visible{outline:3px solid #ffbf47;outline-offset:2px}
 <footer>Licence: MIT License. Source and issues:
 <a href="https://github.com/obywans/verbatix-investment-risk">github.com/obywans/verbatix-investment-risk</a>.
 Published by <a href="https://github.com/obywans">obywans</a>.</footer>
+<script>function stops(){document.querySelectorAll("pre,.scroll").forEach(function(e){
+if(e.scrollWidth>e.clientWidth)e.tabIndex=0;else e.removeAttribute("tabindex")})}
+stops();addEventListener("resize",stops);addEventListener("load",stops)</script>
 </body></html>
